@@ -1,0 +1,32 @@
+import "server-only";
+
+import { z } from "zod";
+
+const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
+
+const serverEnvSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+  MONGODB_URI: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^mongodb(\+srv)?:\/\//, "Must be a MongoDB connection URI")
+      .optional(),
+  ),
+  SESSION_COOKIE_NAME: z.preprocess(
+    emptyToUndefined,
+    z.string().min(1).default("mmm_session"),
+  ),
+  SESSION_MAX_AGE: z.preprocess(
+    emptyToUndefined,
+    z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(60 * 60 * 24 * 7),
+  ),
+});
+
+export const serverEnv = serverEnvSchema.parse(process.env);
