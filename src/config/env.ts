@@ -17,7 +17,10 @@ const serverEnvSchema = z.object({
   ),
   SESSION_COOKIE_NAME: z.preprocess(
     emptyToUndefined,
-    z.string().min(1).default("mmm_session"),
+    z
+      .string()
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .default("mmm_session"),
   ),
   SESSION_MAX_AGE: z.preprocess(
     emptyToUndefined,
