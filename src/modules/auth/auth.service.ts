@@ -16,7 +16,9 @@ export type PublicUser = {
   email: string;
 };
 
-type AuthResult = { token: string; user: PublicUser };
+type AuthResult = { token: string; user: PublicUser; hasWedding: boolean };
+
+export type CurrentUser = PublicUser & { activeWeddingId: string | null };
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -67,7 +69,11 @@ export async function authenticateUser(input: LoginInput): Promise<AuthResult> {
     user._id,
     input.rememberMe ? serverEnv.SESSION_MAX_AGE : 60 * 60 * 12,
   );
-  return { token, user: publicUser(user) };
+  return {
+    token,
+    user: publicUser(user),
+    hasWedding: Boolean(user.activeWeddingId),
+  };
 }
 
 export async function registerUser(input: SignupInput): Promise<AuthResult> {
@@ -108,8 +114,19 @@ export async function registerUser(input: SignupInput): Promise<AuthResult> {
     throw error;
   });
 
-  const token = await createSession(user._id);
-  return { token, user: publicUser(user) };
+  let token: string;
+  try {
+    token = await createSession(user._id);
+  } catch (error) {
+    // Avoid leaving an account that cannot complete signup without a session.
+    await Promise.allSettled([
+      Session.deleteMany({ userId: user._id }),
+      User.deleteOne({ _id: user._id }),
+    ]);
+    throw error;
+  }
+
+  return { token, user: publicUser(user), hasWedding: false };
 }
 
 export async function revokeSession(token: string): Promise<void> {
@@ -119,7 +136,7 @@ export async function revokeSession(token: string): Promise<void> {
 
 export async function getCurrentUser(
   token: string | undefined,
-): Promise<PublicUser | null> {
+): Promise<CurrentUser | null> {
   if (!token) return null;
 
   await connectToDatabase();
@@ -133,7 +150,7 @@ export async function getCurrentUser(
   const user = await User.findOne({
     _id: session.userId,
     status: "active",
-  }).select("fullName email");
+  }).select("fullName email activeWeddingId");
 
   if (!user) {
     await Session.deleteOne({ _id: session._id });
@@ -144,5 +161,8 @@ export async function getCurrentUser(
     { _id: session._id },
     { $set: { lastUsedAt: new Date() } },
   );
-  return publicUser(user);
+  return {
+    ...publicUser(user),
+    activeWeddingId: user.activeWeddingId?.toString() ?? null,
+  };
 }

@@ -45,7 +45,10 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await authenticateUser(parsed.data);
-    const response = successResponse({ user: result.user });
+    const response = successResponse({
+      user: result.user,
+      hasWedding: result.hasWedding,
+    });
     return setSessionCookie(
       response,
       result.token,

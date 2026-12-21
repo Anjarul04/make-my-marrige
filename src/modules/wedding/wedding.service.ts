@@ -1,0 +1,132 @@
+import "server-only";
+
+import { Types } from "mongoose";
+import { AppError } from "@/lib/app-error";
+import { connectToDatabase } from "@/lib/mongodb";
+import { User } from "@/models/user.model";
+import { Wedding } from "@/models/wedding.model";
+import type { CreateWeddingInput } from "./wedding.schemas";
+
+export type WeddingSummary = {
+  id: string;
+  brideName: string;
+  groomName: string;
+  weddingDate: string;
+  timezone: string;
+  location: {
+    city?: string;
+    state?: string;
+    country?: string;
+  };
+};
+
+function toWeddingSummary(wedding: {
+  _id: Types.ObjectId;
+  brideName: string;
+  groomName: string;
+  weddingDate: string;
+  timezone: string;
+  location?: { city?: string; state?: string; country?: string };
+}): WeddingSummary {
+  return {
+    id: wedding._id.toString(),
+    brideName: wedding.brideName,
+    groomName: wedding.groomName,
+    weddingDate: wedding.weddingDate,
+    timezone: wedding.timezone,
+    location: wedding.location ?? {},
+  };
+}
+
+export async function createWedding(
+  ownerId: string,
+  input: CreateWeddingInput,
+): Promise<WeddingSummary> {
+  await connectToDatabase();
+  const ownerObjectId = new Types.ObjectId(ownerId);
+  const mongoSession = await Wedding.startSession();
+  let createdWedding: WeddingSummary | null = null;
+
+  try {
+    await mongoSession.withTransaction(async () => {
+      const owner = await User.findById(ownerObjectId).session(mongoSession);
+      if (!owner || owner.status !== "active") {
+        throw new AppError(
+          "Your account is unavailable.",
+          "ACCOUNT_UNAVAILABLE",
+          403,
+        );
+      }
+      if (owner.activeWeddingId) {
+        throw new AppError(
+          "Your account already has a wedding workspace.",
+          "WEDDING_ALREADY_EXISTS",
+          409,
+        );
+      }
+
+      const [wedding] = await Wedding.create(
+        [
+          {
+            ownerId: ownerObjectId,
+            brideName: input.brideName,
+            groomName: input.groomName,
+            weddingDate: input.weddingDate,
+            timezone: "Asia/Kolkata",
+            totalBudgetMinor: 0,
+            currency: "INR",
+            status: "active",
+          },
+        ],
+        { session: mongoSession },
+      );
+
+      owner.activeWeddingId = wedding._id;
+      await owner.save({ session: mongoSession });
+      createdWedding = toWeddingSummary(wedding);
+    });
+  } catch (error) {
+    if (
+      error instanceof AppError ||
+      (typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === 11000)
+    ) {
+      if (error instanceof AppError) throw error;
+      throw new AppError(
+        "Your account already has a wedding workspace.",
+        "WEDDING_ALREADY_EXISTS",
+        409,
+      );
+    }
+    throw error;
+  } finally {
+    await mongoSession.endSession();
+  }
+
+  if (!createdWedding) {
+    throw new AppError(
+      "Wedding setup could not be saved.",
+      "WEDDING_CREATE_FAILED",
+      500,
+    );
+  }
+  return createdWedding;
+}
+
+export async function getWeddingForOwner(
+  ownerId: string,
+  weddingId: string,
+): Promise<WeddingSummary | null> {
+  await connectToDatabase();
+  if (!Types.ObjectId.isValid(ownerId) || !Types.ObjectId.isValid(weddingId)) {
+    return null;
+  }
+  const wedding = await Wedding.findOne({
+    _id: new Types.ObjectId(weddingId),
+    ownerId: new Types.ObjectId(ownerId),
+    status: "active",
+  }).lean();
+  return wedding ? toWeddingSummary(wedding) : null;
+}

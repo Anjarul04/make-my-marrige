@@ -4,21 +4,18 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 type AuthShellProps = {
+  variant: "login" | "signup";
   title: string;
   description: string;
   children: ReactNode;
   footer: ReactNode;
 };
 
-function Brand({ compact = false }: { compact?: boolean }) {
+function Brand() {
   return (
     <Link className="auth-brand" href="/" aria-label="Make My Marriage home">
       <span className="auth-brand-icon">
-        <Heart
-          size={compact ? 17 : 19}
-          fill="currentColor"
-          aria-hidden="true"
-        />
+        <Heart size={18} fill="currentColor" aria-hidden="true" />
       </span>
       <span className="auth-brand-copy">
         <strong>Make My Marriage</strong>
@@ -29,22 +26,23 @@ function Brand({ compact = false }: { compact?: boolean }) {
 }
 
 export function AuthShell({
+  variant,
   title,
   description,
   children,
   footer,
 }: AuthShellProps) {
   return (
-    <div className="auth-screen">
+    <div className={`auth-screen auth-screen--${variant}`}>
       <header className="auth-mobile-header">
-        <Brand compact />
+        <Brand />
       </header>
 
       <aside className="auth-editorial" aria-label="Make My Marriage">
         <Image
           className="auth-editorial-image"
-          src="/images/landing-couple.jpg"
-          alt="An Indian couple celebrating their wedding together"
+          src="/images/auth-wedding-couple.jpg"
+          alt="A bride and groom walking together in a sunlit palace courtyard"
           fill
           priority
           sizes="(min-width: 1024px) 46vw, 100vw"

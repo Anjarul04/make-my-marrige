@@ -1,12 +1,19 @@
 "use client";
 
 import { LoaderCircle, LogOut } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
+type LogoutApiResponse = {
+  message?: string;
+  code?: string;
+};
 
 export function LogoutButton() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSignedOutLocally, setIsSignedOutLocally] = useState(false);
   const [error, setError] = useState("");
 
   async function signOut() {
@@ -18,9 +25,22 @@ export function LogoutButton() {
         method: "POST",
         credentials: "same-origin",
       });
+      const result = (await response
+        .json()
+        .catch(() => null)) as LogoutApiResponse | null;
 
       if (!response.ok) {
-        setError("We could not end your session. Please try again.");
+        if (response.status >= 500) {
+          setIsSignedOutLocally(true);
+          setError(
+            "This browser has been signed out, but the server could not confirm session revocation. The stored session will expire automatically.",
+          );
+        } else {
+          setError(
+            result?.message ??
+              "We could not end your session. Please try again.",
+          );
+        }
         setIsSubmitting(false);
         return;
       }
@@ -37,19 +57,29 @@ export function LogoutButton() {
 
   return (
     <div className="account-signout">
-      <button
-        className="auth-submit"
-        type="button"
-        onClick={signOut}
-        disabled={isSubmitting}
-      >
-        {isSubmitting ? (
-          <LoaderCircle className="auth-spinner" size={18} aria-hidden="true" />
-        ) : (
-          <LogOut size={18} aria-hidden="true" />
-        )}
-        Sign out
-      </button>
+      {isSignedOutLocally ? (
+        <Link className="auth-submit" href="/login">
+          Continue to sign in
+        </Link>
+      ) : (
+        <button
+          className="auth-submit"
+          type="button"
+          onClick={signOut}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <LoaderCircle
+              className="auth-spinner"
+              size={18}
+              aria-hidden="true"
+            />
+          ) : (
+            <LogOut size={18} aria-hidden="true" />
+          )}
+          Sign out
+        </button>
+      )}
       {error ? (
         <p className="auth-alert" role="alert">
           {error}

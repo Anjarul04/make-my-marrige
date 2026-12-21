@@ -15,6 +15,7 @@ const serverEnvSchema = z.object({
       .regex(/^mongodb(\+srv)?:\/\//, "Must be a MongoDB connection URI")
       .optional(),
   ),
+  MONGODB_DB_NAME: z.string().trim().min(1).default("make_my_marriage"),
   SESSION_COOKIE_NAME: z.preprocess(
     emptyToUndefined,
     z

@@ -10,6 +10,7 @@ import { loginSchema, type LoginInput } from "@/modules/auth/auth.schemas";
 type ApiResponse = {
   success: boolean;
   message?: string;
+  data?: { hasWedding?: boolean };
 };
 
 export function LoginForm() {
@@ -42,7 +43,7 @@ export function LoginForm() {
         return;
       }
 
-      router.replace("/account");
+      router.replace(result.data?.hasWedding ? "/dashboard" : "/wedding-setup");
       router.refresh();
     } catch {
       setRequestError(
@@ -61,12 +62,12 @@ export function LoginForm() {
       onSubmit={form.handleSubmit(onSubmit)}
     >
       <label className="auth-field">
-        <span>Email address</span>
+        <span>Email Address</span>
         <input
           type="email"
           autoComplete="email"
           inputMode="email"
-          placeholder="you@example.com"
+          placeholder="ananya@example.com"
           aria-invalid={Boolean(emailError)}
           aria-describedby={emailError ? "login-email-error" : undefined}
           {...form.register("email")}
@@ -112,11 +113,8 @@ export function LoginForm() {
           <input type="checkbox" {...form.register("rememberMe")} />
           <span>Remember me</span>
         </label>
-        <span
-          className="auth-unavailable-link"
-          title="Password recovery is not enabled yet"
-        >
-          Forgot password?
+        <span className="auth-unavailable-link" aria-disabled="true">
+          Forgot Password?
         </span>
       </div>
 
@@ -141,7 +139,7 @@ export function LoginForm() {
             Signing in…
           </>
         ) : (
-          "Sign in"
+          "Sign In"
         )}
       </button>
     </form>

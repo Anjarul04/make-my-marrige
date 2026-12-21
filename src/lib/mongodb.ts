@@ -27,7 +27,7 @@ export async function connectToDatabase(): Promise<Mongoose> {
   if (cache.connection) return cache.connection;
 
   cache.promise ??= mongoose
-    .connect(serverEnv.MONGODB_URI)
+    .connect(serverEnv.MONGODB_URI, { dbName: serverEnv.MONGODB_DB_NAME })
     .then((connection) => connection)
     .catch((error: unknown) => {
       cache.promise = null;

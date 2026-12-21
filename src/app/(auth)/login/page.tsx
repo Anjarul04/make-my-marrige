@@ -5,11 +5,12 @@ import { LoginForm } from "@/components/auth/login-form";
 export default function LoginPage() {
   return (
     <AuthShell
+      variant="login"
       title="Welcome Back!"
-      description="Sign in to continue planning your perfect wedding day."
+      description="Sign in to continue planning your special day."
       footer={
         <>
-          New to Make My Marriage? <Link href="/signup">Create an account</Link>
+          Don&apos;t have an account? <Link href="/signup">Create Account</Link>
         </>
       }
     >

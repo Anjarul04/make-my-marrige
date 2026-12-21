@@ -1,0 +1,45 @@
+import mongoose, { Schema, type InferSchemaType } from "mongoose";
+
+const weddingSchema = new Schema(
+  {
+    ownerId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      unique: true,
+    },
+    brideName: { type: String, required: true, trim: true, maxlength: 100 },
+    groomName: { type: String, required: true, trim: true, maxlength: 100 },
+    weddingDate: {
+      type: String,
+      required: true,
+      match: /^\d{4}-\d{2}-\d{2}$/,
+    },
+    timezone: { type: String, required: true, default: "Asia/Kolkata" },
+    location: {
+      city: { type: String, trim: true, maxlength: 100 },
+      state: { type: String, trim: true, maxlength: 100 },
+      country: { type: String, trim: true, maxlength: 100 },
+    },
+    totalBudgetMinor: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: Number.isSafeInteger,
+    },
+    currency: { type: String, required: true, default: "INR", enum: ["INR"] },
+    status: {
+      type: String,
+      required: true,
+      enum: ["active", "deleting"],
+      default: "active",
+    },
+  },
+  { timestamps: true, collection: "weddings" },
+);
+
+export type WeddingRecord = InferSchemaType<typeof weddingSchema>;
+
+export const Wedding =
+  mongoose.models.Wedding || mongoose.model("Wedding", weddingSchema);

@@ -27,7 +27,7 @@ export const signupSchema = z
     fullName: z.string().trim().min(2).max(100),
     email: emailSchema,
     password: passwordSchema,
-    confirmPassword: z.string().min(1),
+    confirmPassword: z.string().min(1, "Please confirm your password."),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ["confirmPassword"],

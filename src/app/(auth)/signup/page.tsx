@@ -5,11 +5,12 @@ import { SignupForm } from "@/components/auth/signup-form";
 export default function SignupPage() {
   return (
     <AuthShell
+      variant="signup"
       title="Start Your Wedding Journey"
-      description="Create an account to begin planning your perfect day."
+      description="Create your account and bring every wedding detail together."
       footer={
         <>
-          Already have an account? <Link href="/login">Sign in</Link>
+          Already have an account? <Link href="/login">Sign In</Link>
         </>
       }
     >

@@ -14,6 +14,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import Image from "next/image";
+import { WeddingCountdown } from "@/components/dashboard/wedding-countdown";
 import { LandingNavigation } from "@/components/marketing/landing-navigation";
 
 const highlights = [
@@ -424,15 +425,12 @@ export function LandingPage() {
                       <span className="dashboard-kicker">YOUR WEDDING</span>
                       <h3>Ananya &amp; Rohan</h3>
                       <p>
-                        <CalendarDays size={14} /> 12 December 2026{" "}
+                        <CalendarDays size={14} /> 12 December 2027{" "}
                         <span>·</span>
                         <MapPin size={14} /> Udaipur
                       </p>
                     </div>
-                    <div className="countdown">
-                      <strong>120</strong>
-                      <span>days to go</span>
-                    </div>
+                    <WeddingCountdown weddingDate="2027-12-12" />
                   </div>
                   <div className="dashboard-stat-grid">
                     <div className="dashboard-stat">

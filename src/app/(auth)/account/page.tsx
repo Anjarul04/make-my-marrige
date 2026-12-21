@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/auth/logout-button";
+import Link from "next/link";
 import { serverEnv } from "@/config/env";
 import { getCurrentUser } from "@/modules/auth/auth.service";
 
@@ -23,6 +25,7 @@ export default async function AccountPage() {
 
 async function AccountDetails() {
   const cookieStore = await cookies();
+  await io();
   const user = await getCurrentUser(
     cookieStore.get(serverEnv.SESSION_COOKIE_NAME)?.value,
   );
@@ -37,6 +40,9 @@ async function AccountDetails() {
       <p className="account-note">
         Your secure session is active. Wedding setup will be the next step.
       </p>
+      <Link className="setup-launch-button" href="/wedding-setup">
+        Start Wedding Setup
+      </Link>
       <LogoutButton />
     </section>
   );
