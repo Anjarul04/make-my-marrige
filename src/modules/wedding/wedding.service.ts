@@ -11,6 +11,8 @@ export type WeddingSummary = {
   id: string;
   brideName: string;
   groomName: string;
+  weddingTitle?: string;
+  description?: string;
   weddingDate: string;
   timezone: string;
   location: {
@@ -24,6 +26,8 @@ function toWeddingSummary(wedding: {
   _id: Types.ObjectId;
   brideName: string;
   groomName: string;
+  weddingTitle?: string;
+  description?: string;
   weddingDate: string;
   timezone: string;
   location?: { city?: string; state?: string; country?: string };
@@ -32,6 +36,8 @@ function toWeddingSummary(wedding: {
     id: wedding._id.toString(),
     brideName: wedding.brideName,
     groomName: wedding.groomName,
+    weddingTitle: wedding.weddingTitle,
+    description: wedding.description,
     weddingDate: wedding.weddingDate,
     timezone: wedding.timezone,
     location: wedding.location ?? {},
@@ -71,8 +77,23 @@ export async function createWedding(
             ownerId: ownerObjectId,
             brideName: input.brideName,
             groomName: input.groomName,
+            ...(input.weddingTitle ? { weddingTitle: input.weddingTitle } : {}),
+            ...(input.description ? { description: input.description } : {}),
             weddingDate: input.weddingDate,
-            timezone: "Asia/Kolkata",
+            timezone: input.timezone,
+            location: (() => {
+              const [city, ...stateParts] = input.weddingLocation
+                .split(",")
+                .map((part) => part.trim())
+                .filter(Boolean);
+              return {
+                city,
+                ...(stateParts.length > 0
+                  ? { state: stateParts.join(", ") }
+                  : {}),
+                country: "India",
+              };
+            })(),
             totalBudgetMinor: 0,
             currency: "INR",
             status: "active",

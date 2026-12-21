@@ -17,6 +17,16 @@ export const createWeddingSchema = z.object({
   brideName: z.string().trim().min(2).max(100),
   groomName: z.string().trim().min(2).max(100),
   weddingDate: weddingDateSchema,
+  weddingLocation: z.string().trim().min(2).max(200),
+  weddingTitle: z.string().trim().max(120).optional().default(""),
+  description: z.string().trim().max(1000).optional().default(""),
+  timezone: z.enum([
+    "Asia/Kolkata",
+    "Asia/Dubai",
+    "Europe/London",
+    "America/New_York",
+    "America/Los_Angeles",
+  ]),
 });
 
 export type CreateWeddingInput = z.infer<typeof createWeddingSchema>;

@@ -10,6 +10,8 @@ const weddingSchema = new Schema(
     },
     brideName: { type: String, required: true, trim: true, maxlength: 100 },
     groomName: { type: String, required: true, trim: true, maxlength: 100 },
+    weddingTitle: { type: String, trim: true, maxlength: 120 },
+    description: { type: String, trim: true, maxlength: 1000 },
     weddingDate: {
       type: String,
       required: true,

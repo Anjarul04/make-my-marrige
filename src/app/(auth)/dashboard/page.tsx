@@ -45,40 +45,37 @@ async function DashboardContent() {
           href="/"
           aria-label="Make My Marriage home"
         >
-          <Image src="/images/brand-mark.jpg" alt="" width={40} height={40} />
-          <span>Make My Marriage</span>
+          <Image
+            src="/images/wedding-setup-brand.jpg"
+            alt=""
+            width={36}
+            height={36}
+          />
+          <span className="dashboard-page-brand-copy">
+            <strong>Make My Marriage</strong>
+            <small>Wedding Workspace</small>
+          </span>
         </Link>
         <div className="dashboard-page-account">
           <span>{user.fullName}</span>
+          <span className="dashboard-page-admin">ADMIN</span>
           <LogoutButton />
         </div>
       </header>
 
       <section
         className="dashboard-page-content"
-        aria-labelledby="dashboard-heading"
+        aria-labelledby="hero-couple-names"
       >
-        <div className="dashboard-page-intro">
-          <span className="dashboard-page-eyebrow">YOUR WEDDING</span>
-          <h1 id="dashboard-heading">Welcome to your wedding space</h1>
-          <p>Everything for your celebration, together in one place.</p>
-        </div>
-
         <WeddingCountdownHero
           brideName={wedding.brideName}
           groomName={wedding.groomName}
+          weddingTitle={wedding.weddingTitle}
           weddingDate={wedding.weddingDate}
           city={wedding.location.city}
-          country={wedding.location.country}
+          state={wedding.location.state}
+          timezone={wedding.timezone}
         />
-
-        <div className="dashboard-page-empty-state">
-          <h2>Your planning journey starts here</h2>
-          <p>
-            Your wedding countdown is ready. Events, guests, tasks, and budget
-            tools can be added to this dashboard as you plan.
-          </p>
-        </div>
       </section>
     </main>
   );

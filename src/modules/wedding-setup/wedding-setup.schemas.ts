@@ -25,6 +25,20 @@ export const weddingSetupSchema = z.object({
   brideName: requiredNameSchema("bride"),
   groomName: requiredNameSchema("groom"),
   weddingDate: weddingDateSchema,
+  weddingLocation: z
+    .string()
+    .trim()
+    .min(2, "Please enter the wedding city or location.")
+    .max(200, "Use 200 characters or fewer."),
+  weddingTitle: z.string().trim().max(120, "Use 120 characters or fewer."),
+  description: z.string().trim().max(1000, "Use 1,000 characters or fewer."),
+  timezone: z.enum([
+    "Asia/Kolkata",
+    "Asia/Dubai",
+    "Europe/London",
+    "America/New_York",
+    "America/Los_Angeles",
+  ]),
 });
 
 export type WeddingSetupValues = z.infer<typeof weddingSetupSchema>;

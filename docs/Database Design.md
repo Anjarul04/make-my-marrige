@@ -170,6 +170,8 @@ The `guestEvents` collection is particularly important. It connects guests and e
 | `ownerId` | ObjectId | Yes | Reference to `users` |
 | `brideName` | String | Yes | Bride's name |
 | `groomName` | String | Yes | Groom's name |
+| `weddingTitle` | String | No | Optional display title for the wedding workspace |
+| `description` | String | No | Optional short description of the celebration |
 | `weddingDate` | String | Yes | Date in `YYYY-MM-DD` format |
 | `timezone` | String | Yes | IANA timezone |
 | `location` | Object | No | General wedding location |
@@ -197,6 +199,8 @@ The `location` object can contain:
   "ownerId": "675a10000000000000000001",
   "brideName": "Ayesha",
   "groomName": "Anjarul",
+  "weddingTitle": "The Wedding of Ayesha & Anjarul",
+  "description": "A three-day heritage celebration in Rajasthan.",
   "weddingDate": "2027-12-15",
   "timezone": "Asia/Kolkata",
   "location": {
