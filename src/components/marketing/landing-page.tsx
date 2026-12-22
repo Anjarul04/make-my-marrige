@@ -15,7 +15,10 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { WeddingCountdown } from "@/components/dashboard/wedding-countdown";
-import { LandingNavigation } from "@/components/marketing/landing-navigation";
+import {
+  LandingNavigation,
+  type LandingAuthState,
+} from "@/components/marketing/landing-navigation";
 
 const highlights = [
   {
@@ -235,10 +238,17 @@ function SectionHeading({ title, text }: { title: string; text: string }) {
   );
 }
 
-export function LandingPage() {
+export function LandingPage({ authState }: { authState: LandingAuthState }) {
+  const destination =
+    authState === "dashboard" ? "/dashboard" : "/wedding-setup";
+  const primaryActionLabel =
+    authState === "anonymous" ? "Start Planning" : "Continue Planning";
+  const accountActionLabel =
+    authState === "dashboard" ? "Dashboard" : "Set Up Wedding";
+
   return (
     <>
-      <LandingNavigation />
+      <LandingNavigation authState={authState} />
       <main>
         <section className="hero-section" id="home">
           <div className="hero-grid page-width">
@@ -261,12 +271,14 @@ export function LandingPage() {
                 detail of your Indian wedding in one beautiful place.
               </p>
               <div className="hero-actions">
-                <a
-                  className="button button-primary button-large"
-                  href="/signup"
-                >
-                  Start Planning <ArrowRight size={17} />
-                </a>
+                {authState !== "loading" && (
+                  <a
+                    className="button button-primary button-large"
+                    href={authState === "anonymous" ? "/signup" : destination}
+                  >
+                    {primaryActionLabel} <ArrowRight size={17} />
+                  </a>
+                )}
                 <a
                   className="button button-secondary button-large"
                   href="#features"
@@ -592,9 +604,17 @@ export function LandingPage() {
               creating a wedding experience that feels organised from the very
               beginning.
             </p>
-            <a className="button button-light button-large" href="/signup">
-              Create Your Wedding Space <ArrowRight size={17} />
-            </a>
+            {authState !== "loading" && (
+              <a
+                className="button button-light button-large"
+                href={authState === "anonymous" ? "/signup" : destination}
+              >
+                {authState === "anonymous"
+                  ? "Create Your Wedding Space"
+                  : "Continue Planning"}{" "}
+                <ArrowRight size={17} />
+              </a>
+            )}
           </div>
         </section>
       </main>
@@ -630,8 +650,14 @@ export function LandingPage() {
           </div>
           <div className="footer-column">
             <strong>Account</strong>
-            <a href="/login">Login</a>
-            <a href="/signup">Get Started</a>
+            {authState === "anonymous" ? (
+              <>
+                <a href="/login">Login</a>
+                <a href="/signup">Get Started</a>
+              </>
+            ) : authState !== "loading" ? (
+              <a href={destination}>{accountActionLabel}</a>
+            ) : null}
           </div>
         </div>
         <div className="footer-bottom page-width">

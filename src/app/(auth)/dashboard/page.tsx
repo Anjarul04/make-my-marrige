@@ -67,15 +67,20 @@ async function DashboardContent() {
         className="dashboard-page-content"
         aria-labelledby="hero-couple-names"
       >
-        <WeddingCountdownHero
-          brideName={wedding.brideName}
-          groomName={wedding.groomName}
-          weddingTitle={wedding.weddingTitle}
-          weddingDate={wedding.weddingDate}
-          city={wedding.location.city}
-          state={wedding.location.state}
-          timezone={wedding.timezone}
-        />
+        <div className="dashboard-page-countdown-stack">
+          <WeddingCountdownHero
+            brideName={wedding.brideName}
+            groomName={wedding.groomName}
+            weddingTitle={wedding.weddingTitle}
+            weddingDate={wedding.weddingDate}
+            city={wedding.location.city}
+            state={wedding.location.state}
+            timezone={wedding.timezone}
+          />
+          <Link className="dashboard-page-edit-link" href="/wedding/edit">
+            Edit Wedding Details
+          </Link>
+        </div>
       </section>
     </main>
   );

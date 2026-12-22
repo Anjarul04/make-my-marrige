@@ -30,3 +30,6 @@ export const createWeddingSchema = z.object({
 });
 
 export type CreateWeddingInput = z.infer<typeof createWeddingSchema>;
+
+export const updateWeddingSchema = createWeddingSchema;
+export type UpdateWeddingInput = z.infer<typeof updateWeddingSchema>;

@@ -5,7 +5,7 @@ import { AppError } from "@/lib/app-error";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/user.model";
 import { Wedding } from "@/models/wedding.model";
-import type { CreateWeddingInput } from "./wedding.schemas";
+import type { CreateWeddingInput, UpdateWeddingInput } from "./wedding.schemas";
 
 export type WeddingSummary = {
   id: string;
@@ -150,4 +150,42 @@ export async function getWeddingForOwner(
     status: "active",
   }).lean();
   return wedding ? toWeddingSummary(wedding) : null;
+}
+
+export async function updateWeddingForOwner(
+  ownerId: string,
+  weddingId: string,
+  input: UpdateWeddingInput,
+): Promise<WeddingSummary | null> {
+  await connectToDatabase();
+  if (!Types.ObjectId.isValid(ownerId) || !Types.ObjectId.isValid(weddingId)) {
+    return null;
+  }
+
+  const wedding = await Wedding.findOne({
+    _id: new Types.ObjectId(weddingId),
+    ownerId: new Types.ObjectId(ownerId),
+    status: "active",
+  });
+  if (!wedding) return null;
+
+  const [city, ...stateParts] = input.weddingLocation
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  wedding.brideName = input.brideName;
+  wedding.groomName = input.groomName;
+  wedding.weddingTitle = input.weddingTitle || undefined;
+  wedding.description = input.description || undefined;
+  wedding.weddingDate = input.weddingDate;
+  wedding.timezone = input.timezone;
+  wedding.location = {
+    city,
+    ...(stateParts.length > 0 ? { state: stateParts.join(", ") } : {}),
+    country: "India",
+  };
+
+  await wedding.save();
+  return toWeddingSummary(wedding);
 }

@@ -2601,6 +2601,304 @@ p {
   }
 }
 
+.dashboard-page-edit-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e7e2da;
+  border-radius: 7px;
+  background: #fff;
+  padding: 7px 12px;
+  color: var(--wine);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.dashboard-page-edit-link:hover {
+  background: #f9ecef;
+}
+.dashboard-page-countdown-stack {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.dashboard-page-edit-link:focus-visible,
+.wedding-edit-back-link:focus-visible,
+.wedding-edit-cancel:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+.wedding-edit-header-inner {
+  max-width: 1152px;
+}
+.wedding-edit-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.wedding-edit-status,
+.wedding-edit-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.wedding-edit-status {
+  color: #404a37;
+}
+.wedding-edit-back-link {
+  color: var(--wine);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wedding-edit-main {
+  display: block;
+  max-width: 1152px;
+  padding-block: 36px 52px;
+}
+.wedding-edit-page-heading {
+  margin-bottom: 24px;
+}
+.wedding-edit-page-heading h1 {
+  margin: 7px 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.wedding-edit-page-heading p {
+  max-width: 680px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.wedding-edit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.wedding-edit-card {
+  padding: 28px;
+}
+.wedding-edit-card .wedding-editorial-form {
+  gap: 22px;
+}
+.wedding-edit-fieldset {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #e7e2da;
+  padding: 0 0 20px;
+}
+.wedding-edit-fieldset legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+}
+.wedding-edit-field-help {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.wedding-edit-timezone-field {
+  max-width: 420px;
+}
+.wedding-edit-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+.wedding-edit-form-actions .wedding-editorial-submit {
+  width: auto;
+  min-width: 170px;
+}
+.wedding-edit-cancel {
+  padding: 12px 14px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.wedding-edit-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.wedding-edit-preview-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid #e7e2da;
+  border-radius: 16px;
+  background: #f8f1e5;
+  padding: 22px;
+  text-align: center;
+}
+.wedding-edit-preview-heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--wine);
+}
+.wedding-edit-preview-heading .wedding-editorial-eyebrow {
+  font-size: 11px;
+}
+.wedding-edit-preview-arch {
+  width: 140px;
+  height: 112px;
+  margin: 18px 0 8px;
+  color: var(--wine);
+}
+.wedding-edit-preview-arch svg {
+  width: 100%;
+  height: 100%;
+}
+.wedding-edit-preview-card h2 {
+  margin: 0;
+  color: var(--wine);
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.25;
+}
+.wedding-edit-preview-couple {
+  margin: 6px 0 18px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.wedding-edit-preview-date,
+.wedding-edit-preview-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wine);
+  font-size: 14px;
+  font-weight: 600;
+}
+.wedding-edit-preview-countdown {
+  margin-top: 8px;
+  border-radius: 999px;
+  background: #fff;
+  padding: 8px 12px;
+}
+.wedding-edit-preview-meta {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  border-top: 1px solid rgb(84 38 56 / 14%);
+  padding-top: 16px;
+  text-align: left;
+}
+.wedding-edit-preview-meta span {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.wedding-edit-preview-meta svg {
+  flex: 0 0 auto;
+  color: var(--wine);
+}
+.wedding-edit-preview-description {
+  width: 100%;
+  margin: 14px 0 0;
+  border-top: 1px solid rgb(84 38 56 / 14%);
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+.wedding-edit-info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid #e7e2da;
+  border-radius: 12px;
+  background: #fff;
+  padding: 18px;
+}
+.wedding-edit-info-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #f9ecef;
+  color: var(--wine);
+}
+.wedding-edit-info-card h2 {
+  margin: 1px 0 5px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.wedding-edit-info-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (min-width: 1024px) {
+  .wedding-edit-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr);
+  }
+}
+@media (max-width: 700px) {
+  .wedding-edit-header-actions {
+    gap: 12px;
+  }
+  .wedding-edit-status {
+    display: none;
+  }
+  .wedding-edit-main {
+    padding-block: 26px 36px;
+  }
+  .wedding-edit-card {
+    padding: 22px 18px;
+  }
+}
+@media (max-width: 480px) {
+  .wedding-edit-back-link {
+    font-size: 0;
+  }
+  .wedding-edit-back-link svg {
+    width: 20px;
+    height: 20px;
+  }
+  .wedding-edit-form-actions {
+    align-items: stretch;
+  }
+  .wedding-edit-form-actions .wedding-editorial-submit {
+    min-width: 0;
+    flex: 1;
+  }
+  .wedding-edit-preview-card {
+    padding: 18px;
+  }
+}
+
 .dashboard-page {
   min-height: 100vh;
   min-height: 100svh;

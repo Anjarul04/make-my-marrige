@@ -12,8 +12,19 @@ const links = [
   { label: "FAQs", href: "#faqs" },
 ];
 
-export function LandingNavigation() {
+export type LandingAuthState =
+  "loading" | "anonymous" | "wedding-setup" | "dashboard";
+
+export function LandingNavigation({
+  authState,
+}: {
+  authState: LandingAuthState;
+}) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const destination =
+    authState === "dashboard" ? "/dashboard" : "/wedding-setup";
+  const accountActionLabel =
+    authState === "dashboard" ? "Dashboard" : "Set Up Wedding";
 
   return (
     <header className="site-header">
@@ -48,12 +59,20 @@ export function LandingNavigation() {
         </nav>
 
         <div className="header-actions">
-          <a className="login-link" href="/login">
-            Login
-          </a>
-          <a className="button button-primary header-cta" href="/signup">
-            Get Started
-          </a>
+          {authState === "anonymous" ? (
+            <>
+              <a className="login-link" href="/login">
+                Login
+              </a>
+              <a className="button button-primary header-cta" href="/signup">
+                Get Started
+              </a>
+            </>
+          ) : authState !== "loading" ? (
+            <a className="button button-primary header-cta" href={destination}>
+              {accountActionLabel}
+            </a>
+          ) : null}
           <button
             aria-controls="mobile-navigation"
             aria-expanded={isMenuOpen}
@@ -89,14 +108,22 @@ export function LandingNavigation() {
             {link.label}
           </a>
         ))}
-        <div className="mobile-navigation-actions">
-          <a className="button button-secondary" href="/login">
-            Login
-          </a>
-          <a className="button button-primary" href="/signup">
-            Get Started
-          </a>
-        </div>
+        {authState === "anonymous" ? (
+          <div className="mobile-navigation-actions">
+            <a className="button button-secondary" href="/login">
+              Login
+            </a>
+            <a className="button button-primary" href="/signup">
+              Get Started
+            </a>
+          </div>
+        ) : authState !== "loading" ? (
+          <div className="mobile-navigation-actions">
+            <a className="button button-primary" href={destination}>
+              {accountActionLabel}
+            </a>
+          </div>
+        ) : null}
       </nav>
     </header>
   );
