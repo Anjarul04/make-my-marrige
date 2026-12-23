@@ -31,6 +31,26 @@ const serverEnvSchema = z.object({
       .positive()
       .default(60 * 60 * 24 * 7),
   ),
+  RESEND_API_KEY: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1).optional(),
+  ),
+  RESEND_FROM_EMAIL: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(3).optional(),
+  ),
+  GMAIL_SMTP_USER: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().email().optional(),
+  ),
+  GMAIL_SMTP_APP_PASSWORD: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().optional(),
+  ),
+  APP_BASE_URL: z.preprocess(
+    emptyToUndefined,
+    z.string().url().default("http://localhost:3000"),
+  ),
 });
 
 export const serverEnv = serverEnvSchema.parse(process.env);

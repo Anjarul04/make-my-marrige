@@ -1,4 +1,4 @@
-# Make My Marriage
+﻿# Make My Marriage
 ## Product Requirements Document (PRD)
 
 **Version:** 1.0  
@@ -68,9 +68,10 @@ Typical needs:
 For the MVP:
 
 - One account can create one wedding.
-- One account owner manages all wedding information.
+- One account owner is responsible for wedding ownership and team access.
+- The owner can invite family members as Wedding Managers by email.
+- A manager can join multiple wedding workspaces and switch between them.
 - The account owner can enter both bride and groom details.
-- Other family members do not get management accounts in the MVP.
 - Guests do not need an account to be stored in the guest list.
 
 This keeps the first release simple.
@@ -107,13 +108,20 @@ Functional requirements:
 - Set wedding location.
 - Set total estimated wedding budget.
 - Edit wedding details.
+- Invite a Wedding Manager by email.
+- Accept or decline an invitation after account creation or sign in.
+- Switch between wedding workspaces where the account is owner or manager.
 
 **Acceptance criteria:**
 
 - A new user can register and log in.
 - A user cannot create a second wedding under the same account.
-- A logged-in user can only access their own wedding information.
+- A logged-in user can access weddings they own or have accepted an invitation to manage.
 - The user can update basic wedding information.
+- Only the wedding owner can send or revoke manager invitations.
+- Invitation acceptance requires an authenticated account with the invited email address.
+- Accepting an invitation opens the existing workspace without wedding setup.
+- Managers can switch between every workspace they own or manage.
 
 ### Module 2: Wedding dashboard
 
@@ -302,7 +310,7 @@ Example:
 | Finalize flowers | Haldi | 15 Jan | Medium | In progress |
 | Confirm catering | Reception | 20 Jan | High | To do |
 
-Since the MVP has only one account owner, assigning a responsible person is simply a planning field, not a permission or collaboration feature.
+Task responsibility is a planning field. Wedding Manager workspace access is controlled separately from task assignment.
 
 **Acceptance criteria:**
 
@@ -436,7 +444,7 @@ To avoid scope creep, the following features will not be included in the first r
 |---|---|
 | Digital invitation builder | Phase 2 |
 | Automated WhatsApp invitations | Phase 2 |
-| Automated email invitations | Phase 2 |
+| Automated guest invitations | Phase 2 |
 | Guest-facing RSVP links | Phase 2 |
 | Invitation delivery tracking | Phase 2 |
 | Wedding website | Phase 3 |
@@ -447,7 +455,7 @@ To avoid scope creep, the following features will not be included in the first r
 | Live streaming | Phase 3 |
 | QR-based shared photo gallery | Phase 3 |
 | Seating management | Phase 3 |
-| Family member collaboration accounts | Phase 3 |
+| Advanced team roles and per-module permissions | Phase 2 |
 | Emergency coordination | Phase 2 |
 | Wedding-day run sheet | Phase 2 |
 | Advanced analytics | Phase 3 |
@@ -597,7 +605,7 @@ The initial product should be tested with realistic wedding data, including mult
 - Live streaming.
 - QR photo sharing.
 - Seating management.
-- Family collaboration.
+- Advanced family collaboration roles and per-module permissions.
 - Advanced analytics.
 
 ---

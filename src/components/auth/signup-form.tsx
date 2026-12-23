@@ -12,7 +12,13 @@ type ApiResponse = {
   message?: string;
 };
 
-export function SignupForm() {
+export function SignupForm({
+  inviteToken,
+  inviteEmail,
+}: {
+  inviteToken?: string;
+  inviteEmail?: string;
+}) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -21,7 +27,7 @@ export function SignupForm() {
     resolver: zodResolver(signupSchema),
     defaultValues: {
       fullName: "",
-      email: "",
+      email: inviteEmail ?? "",
       password: "",
       confirmPassword: "",
     },
@@ -75,7 +81,7 @@ export function SignupForm() {
         return;
       }
 
-      router.replace("/wedding-setup");
+      router.replace(inviteToken ? `/invite/${inviteToken}` : "/wedding-setup");
       router.refresh();
     } catch {
       setRequestError(
@@ -110,12 +116,15 @@ export function SignupForm() {
       </label>
 
       <label className="auth-field">
-        <span>Email Address</span>
+        <span>
+          Email Address{inviteToken ? " (use the invited address)" : ""}
+        </span>
         <input
           type="email"
           autoComplete="email"
           inputMode="email"
           placeholder="ananya@example.com"
+          readOnly={Boolean(inviteToken && inviteEmail)}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "signup-email-error" : undefined}
           {...form.register("email")}

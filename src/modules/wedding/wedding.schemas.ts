@@ -33,3 +33,9 @@ export type CreateWeddingInput = z.infer<typeof createWeddingSchema>;
 
 export const updateWeddingSchema = createWeddingSchema;
 export type UpdateWeddingInput = z.infer<typeof updateWeddingSchema>;
+
+export const switchWorkspaceSchema = z.object({
+  weddingId: z
+    .string()
+    .regex(/^[a-f\d]{24}$/i, "Select a valid wedding workspace."),
+});

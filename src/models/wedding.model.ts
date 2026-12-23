@@ -8,6 +8,11 @@ const weddingSchema = new Schema(
       required: true,
       unique: true,
     },
+    managerIds: {
+      type: [Schema.Types.ObjectId],
+      ref: "User",
+      default: [],
+    },
     brideName: { type: String, required: true, trim: true, maxlength: 100 },
     groomName: { type: String, required: true, trim: true, maxlength: 100 },
     weddingTitle: { type: String, trim: true, maxlength: 120 },
@@ -40,6 +45,8 @@ const weddingSchema = new Schema(
   },
   { timestamps: true, collection: "weddings" },
 );
+
+weddingSchema.index({ managerIds: 1 });
 
 export type WeddingRecord = InferSchemaType<typeof weddingSchema>;
 

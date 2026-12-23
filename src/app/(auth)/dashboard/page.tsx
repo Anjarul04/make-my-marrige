@@ -6,9 +6,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { WeddingCountdownHero } from "@/components/dashboard/wedding-countdown-hero";
+import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
 import { serverEnv } from "@/config/env";
 import { getCurrentUser } from "@/modules/auth/auth.service";
-import { getWeddingForOwner } from "@/modules/wedding/wedding.service";
+import {
+  getWeddingForUser,
+  getWeddingWorkspacesForUser,
+} from "@/modules/wedding/wedding.service";
 
 export default function DashboardPage() {
   return (
@@ -34,8 +38,9 @@ async function DashboardContent() {
   if (!user) redirect("/login");
   if (!user.activeWeddingId) redirect("/wedding-setup");
 
-  const wedding = await getWeddingForOwner(user.id, user.activeWeddingId);
+  const wedding = await getWeddingForUser(user.id, user.activeWeddingId);
   if (!wedding) redirect("/wedding-setup");
+  const workspaces = await getWeddingWorkspacesForUser(user.id);
 
   return (
     <main className="dashboard-page">
@@ -56,6 +61,18 @@ async function DashboardContent() {
             <small>Wedding Workspace</small>
           </span>
         </Link>
+        <WorkspaceSwitcher
+          activeWorkspaceId={wedding.id}
+          workspaces={workspaces.map(
+            ({ id, weddingTitle, brideName, groomName, role }) => ({
+              id,
+              title:
+                weddingTitle?.trim() ||
+                `The Wedding of ${brideName} & ${groomName}`,
+              role,
+            }),
+          )}
+        />
         <div className="dashboard-page-account">
           <span>{user.fullName}</span>
           <span className="dashboard-page-admin">ADMIN</span>
@@ -77,9 +94,16 @@ async function DashboardContent() {
             state={wedding.location.state}
             timezone={wedding.timezone}
           />
-          <Link className="dashboard-page-edit-link" href="/wedding/edit">
-            Edit Wedding Details
-          </Link>
+          {wedding.ownerId === user.id ? (
+            <div className="dashboard-page-team-actions">
+              <Link className="dashboard-page-edit-link" href="/wedding/team">
+                Manage Wedding Team
+              </Link>
+              <Link className="dashboard-page-edit-link" href="/wedding/edit">
+                Edit Wedding Details
+              </Link>
+            </div>
+          ) : null}
         </div>
       </section>
     </main>

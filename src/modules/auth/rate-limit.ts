@@ -8,13 +8,13 @@ const attempts = new Map<string, RateLimitEntry>();
 const maximumEntries = 10_000;
 
 export function checkAuthRateLimit(
-  scope: "login" | "signup",
+  scope: "login" | "signup" | "invite",
   address: string,
 ): { allowed: boolean; retryAfterSeconds: number } {
   const now = Date.now();
   const key = createHash("sha256").update(`${scope}:${address}`).digest("hex");
   const windowMs = scope === "login" ? 15 * 60_000 : 60 * 60_000;
-  const limit = scope === "login" ? 10 : 5;
+  const limit = scope === "login" ? 10 : scope === "signup" ? 5 : 10;
 
   for (const [entryKey, entry] of attempts) {
     if (entry.resetAt <= now) attempts.delete(entryKey);

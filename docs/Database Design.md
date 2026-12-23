@@ -1,4 +1,4 @@
-# Make My Marriage
+﻿# Make My Marriage
 ## Database Design Document
 
 **Version:** 1.0  
@@ -18,6 +18,7 @@ The goal is to create a database that is easy to understand and maintain, while 
 ### MVP features supported
 
 - User registration, login, and session management
+- Wedding manager invitations and workspace memberships
 - Wedding setup and dashboard
 - Wedding event management
 - Guest and optional household management
@@ -28,7 +29,7 @@ The goal is to create a database that is easy to understand and maintain, while 
 
 ### Not included in the MVP database
 
-Digital invitation delivery, vendor marketplace, accommodation bookings, travel arrangements, live streaming, seating plans, and guest photo galleries. These can be designed as additional modules later.
+Guest-facing invitation delivery, vendor marketplace, accommodation bookings, travel arrangements, live streaming, seating plans, and guest photo galleries. Wedding manager invitations are part of the current collaboration flow.
 
 ---
 
@@ -73,6 +74,7 @@ The MVP will use the following collections:
 | `users` | User account information |
 | `sessions` | Active login sessions |
 | `weddings` | Main wedding information and settings |
+| `weddingInvitations` | Secure invitations for wedding manager access |
 | `events` | Wedding functions and ceremonies |
 | `guests` | Individual guest records |
 | `households` | Optional family or household groups |
@@ -98,7 +100,7 @@ The `guestEvents` collection is particularly important. It connects guests and e
 | `email` | String | Yes | Normalized email address |
 | `passwordHash` | String | Yes | Secure password hash |
 | `emailVerifiedAt` | Date / null | No | Email verification time |
-| `activeWeddingId` | ObjectId / null | No | Current active wedding |
+| `activeWeddingId` | ObjectId / null | No | Currently selected wedding workspace |
 | `status` | String | Yes | `active` or `suspended` |
 | `createdAt` | Date | Yes | Account creation time |
 | `updatedAt` | Date | Yes | Last update time |
@@ -123,8 +125,9 @@ The `guestEvents` collection is particularly important. It connects guests and e
 
 - Email must be unique and stored in normalized lowercase form.
 - Never store the original password.
-- `activeWeddingId` can be null when the user has not created a wedding or has deleted their existing wedding.
-- A user can have only one active wedding at a time.
+- `activeWeddingId` can be null before the user creates a wedding or accepts an invitation.
+- The user can own one wedding and manage multiple other wedding workspaces.
+- `activeWeddingId` is the currently selected workspace; it does not define all of the user's memberships.
 
 ### 4.2 Sessions collection
 
@@ -168,6 +171,7 @@ The `guestEvents` collection is particularly important. It connects guests and e
 |---|---|---:|---|
 | `_id` | ObjectId | Yes | Wedding ID |
 | `ownerId` | ObjectId | Yes | Reference to `users` |
+| `managerIds` | ObjectId[] | Yes | User accounts with Wedding Manager access |
 | `brideName` | String | Yes | Bride's name |
 | `groomName` | String | Yes | Groom's name |
 | `weddingTitle` | String | No | Optional display title for the wedding workspace |
@@ -225,6 +229,27 @@ The example budget represents ₹15,00,000.
 - The account can create another wedding after deleting the current one.
 - `totalBudgetMinor` must be a non-negative safe integer.
 - The wedding timezone is the default timezone for its events.
+
+### 4.3.1 Wedding manager invitations
+
+**Purpose:** Records single-use invitations for a person to join an existing wedding workspace as a Wedding Manager.
+
+| Field | Type | Required | Description |
+|---|---|---:|---|
+| `_id` | ObjectId | Yes | Invitation ID |
+| `weddingId` | ObjectId | Yes | Wedding receiving the manager |
+| `invitedBy` | ObjectId | Yes | Owner who sent the invitation |
+| `email` | String | Yes | Normalized invited account email |
+| `role` | String | Yes | `manager` |
+| `tokenHash` | String | Yes | SHA-256 hash of the invitation token |
+| `expiresAt` | Date | Yes | Expiry, seven days after creation |
+| `acceptedAt` | Date / null | No | Acceptance time |
+| `acceptedBy` | ObjectId / null | No | Account that accepted |
+| `declinedAt` | Date / null | No | Decline time |
+| `revokedAt` | Date / null | No | Owner revocation time |
+| `createdAt` / `updatedAt` | Date | Yes | Timestamps |
+
+The raw high-entropy token is emailed once and never stored. Acceptance requires a signed-in user whose normalized email matches the invitation. Accepting adds that user to `weddings.managerIds` and switches their active workspace to the invited wedding. Other memberships remain available through the workspace switcher.
 
 ### 4.4 Events collection
 
@@ -674,7 +699,7 @@ Wedding
 
 | Relationship | Type | Explanation |
 |---|---|---|
-| User → Wedding | One-to-zero-or-one active wedding | An account has at most one active wedding |
+| User → Wedding | One-to-many workspace membership | One owned wedding and multiple manager memberships; `activeWeddingId` selects the current workspace |
 | Wedding → Event | One-to-many | A wedding has multiple functions |
 | Wedding → Guest | One-to-many | A wedding has multiple guests |
 | Wedding → Household | One-to-many | A wedding can have multiple household groups |
@@ -716,7 +741,10 @@ Indexes improve query performance and protect important uniqueness rules.
 | `sessions` | `{ tokenHash: 1 }` unique | Find a session securely |
 | `sessions` | `{ expiresAt: 1 }` TTL | Clean up expired sessions |
 | `sessions` | `{ userId: 1 }` | Find sessions for an account |
-| `weddings` | `{ ownerId: 1 }` unique | One active wedding per account |
+| `weddings` | `{ ownerId: 1 }` unique | One owned wedding per account |
+| `weddings` | `{ managerIds: 1 }` | Find workspaces managed by an account |
+| `weddingInvitations` | `{ tokenHash: 1 }` unique | Resolve invitation links without storing raw tokens |
+| `weddingInvitations` | `{ weddingId: 1, email: 1, expiresAt: 1 }` | Find active invitations for a workspace and address |
 | `events` | `{ weddingId: 1, eventDate: 1, startTime: 1 }` | List wedding events by date |
 | `guests` | `{ weddingId: 1, name: 1 }` | Search or list guests |
 | `guests` | `{ weddingId: 1, householdId: 1 }` | List household members |
@@ -962,7 +990,7 @@ The following collections are intentionally outside the MVP:
 | `seatingAssignments` | Guest seating plans |
 | `mediaAlbums` | Wedding photo and video galleries |
 | `expensePayments` | Multiple payments and multiple payers for one expense |
-| `collaborators` | Family member access and permissions |
+| `collaborators` | Advanced per-module team roles beyond Wedding Manager access |
 | `activityLogs` | Audit trail for important changes |
 
 Future collections should follow the same wedding ownership and data-isolation rules.
@@ -975,7 +1003,7 @@ Future collections should follow the same wedding ownership and data-isolation r
 |---|---|
 | Database | MongoDB Atlas |
 | ODM | Mongoose |
-| Account relationship | One active wedding per account |
+| Account relationship | One owned wedding; multiple manager memberships; one selected workspace |
 | Wedding ownership | `ownerId` reference in `weddings` |
 | Guest management | Separate `guests` collection |
 | Household grouping | Optional |

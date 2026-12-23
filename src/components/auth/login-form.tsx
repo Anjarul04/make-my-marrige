@@ -13,13 +13,23 @@ type ApiResponse = {
   data?: { hasWedding?: boolean };
 };
 
-export function LoginForm() {
+export function LoginForm({
+  inviteToken,
+  inviteEmail,
+}: {
+  inviteToken?: string;
+  inviteEmail?: string;
+}) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [requestError, setRequestError] = useState("");
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "", rememberMe: false },
+    defaultValues: {
+      email: inviteEmail ?? "",
+      password: "",
+      rememberMe: false,
+    },
   });
 
   async function onSubmit(values: LoginInput) {
@@ -43,7 +53,13 @@ export function LoginForm() {
         return;
       }
 
-      router.replace(result.data?.hasWedding ? "/dashboard" : "/wedding-setup");
+      router.replace(
+        inviteToken
+          ? `/invite/${inviteToken}`
+          : result.data?.hasWedding
+            ? "/dashboard"
+            : "/wedding-setup",
+      );
       router.refresh();
     } catch {
       setRequestError(
@@ -62,12 +78,15 @@ export function LoginForm() {
       onSubmit={form.handleSubmit(onSubmit)}
     >
       <label className="auth-field">
-        <span>Email Address</span>
+        <span>
+          Email Address{inviteToken ? " (use the invited address)" : ""}
+        </span>
         <input
           type="email"
           autoComplete="email"
           inputMode="email"
           placeholder="ananya@example.com"
+          readOnly={Boolean(inviteToken && inviteEmail)}
           aria-invalid={Boolean(emailError)}
           aria-describedby={emailError ? "login-email-error" : undefined}
           {...form.register("email")}

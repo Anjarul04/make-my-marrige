@@ -29,7 +29,7 @@ The application will provide functionality for managing:
 - Wedding planning tasks.
 - Wedding budgets and expenses.
 
-The system will initially support one active wedding per user account.
+Each account can own one wedding and manage multiple invited wedding workspaces. `activeWeddingId` identifies the workspace currently selected in the dashboard.
 
 ## 1.3 Architectural goals
 
@@ -214,7 +214,7 @@ Responsibilities:
 - Manage wedding budget.
 - Manage wedding location.
 - Delete wedding.
-- Enforce one active wedding per account.
+- Enforce one owned wedding per account and verify manager membership on shared workspace reads.
 
 The Wedding module represents the central entity of the application.
 
@@ -368,6 +368,7 @@ The initial database will contain the following collections:
 ```mermaid
 erDiagram
     USER ||--o| WEDDING : owns
+    USER }o--o{ WEDDING : manages
     USER ||--o{ SESSION : has
 
     WEDDING ||--o{ EVENT : contains
@@ -387,7 +388,8 @@ erDiagram
 
 ### Relationship rules
 
-- One user can own one active wedding.
+- One user can own at most one wedding and manage multiple invited workspaces.
+- A workspace has one owner and may have multiple managers.
 - A wedding can have multiple events.
 - A wedding can have multiple guests.
 - A wedding can have multiple households.
@@ -415,7 +417,7 @@ User {
   email: string
   passwordHash: string
   emailVerifiedAt?: Date
-  activeWeddingId?: ObjectId
+  activeWeddingId?: ObjectId // selected workspace, owned or managed
   createdAt: Date
   updatedAt: Date
 }
@@ -424,7 +426,7 @@ User {
 Important constraints:
 - Email must be unique.
 - Password must never be stored as plain text.
-- activeWeddingId identifies the user's current wedding.
+- activeWeddingId identifies the workspace currently selected in the dashboard; membership is checked against ownerId or managerIds.
 
 ## 7.2 Session Collection
 
@@ -594,10 +596,12 @@ Indexes should support the most common application queries.
 | Collection | Index | Purpose |
 |---|---|---|
 | users | email (unique) | Login lookup |
-| users | activeWeddingId | Find current wedding |
+| users | activeWeddingId | Find current workspace |
 | sessions | tokenHash (unique) | Session lookup |
 | sessions | expiresAt (TTL) | Expired session cleanup |
-| weddings | ownerId (unique) | One active wedding per owner |
+| weddings | ownerId (unique) | One owned wedding per account |
+| weddings | managerIds | Find workspaces managed by an account |
+| weddingInvitations | tokenHash (unique) | Resolve invite links without raw tokens |
 | events | weddingId + eventDate | Event listing |
 | guests | weddingId + name | Guest search |
 | guests | weddingId + householdId | Household lookup |
@@ -704,12 +708,12 @@ The application will expose REST APIs through Next.js Route Handlers.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/auth/signup | Register |
-| POST | /api/auth/login | Login |
-| POST | /api/auth/logout | Logout |
-| GET | /api/auth/session | Current session |
-| POST | /api/auth/forgot-password | Request password reset |
-| POST | /api/auth/reset-password | Reset password |
+| POST | /api/v1/auth/signup | Register |
+| POST | /api/v1/auth/login | Login |
+| POST | /api/v1/auth/logout | Logout |
+| GET | /api/v1/auth/session | Current session |
+| POST | /api/v1/auth/forgot-password | Request password reset |
+| POST | /api/v1/auth/reset-password | Reset password |
 
 Email verification endpoints will also be introduced as part of production-ready authentication.
 
@@ -717,61 +721,69 @@ Email verification endpoints will also be introduced as part of production-ready
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/wedding | Create wedding |
-| GET | /api/wedding | Retrieve wedding |
-| PATCH | /api/wedding | Update wedding |
-| DELETE | /api/wedding | Delete wedding |
+| POST | /api/v1/weddings | Create wedding |
+| PATCH | /api/v1/weddings | Update wedding |
 
-## 10.3 Event APIs
+## 10.3 Wedding manager and workspace APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/events | Retrieve events |
-| POST | /api/events | Create event |
-| GET | /api/events/:id | Retrieve event |
-| PATCH | /api/events/:id | Update event |
-| DELETE | /api/events/:id | Delete event |
+| POST | /api/v1/wedding-invitations | Send a Wedding Manager invitation by email |
+| DELETE | /api/v1/wedding-invitations/:id | Revoke a pending invitation |
+| POST | /api/v1/wedding-invitations/:token/accept | Accept an invitation for the signed-in email |
+| POST | /api/v1/wedding-invitations/:token/decline | Decline an invitation for the signed-in email |
+| PATCH | /api/v1/workspaces/active | Switch the current workspace after membership validation |
 
-## 10.4 Guest and household APIs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/guests | Retrieve guests |
-| POST | /api/guests | Add guest |
-| GET | /api/guests/:id | Retrieve guest |
-| PATCH | /api/guests/:id | Update guest |
-| DELETE | /api/guests/:id | Delete guest |
-| GET | /api/households | Retrieve households |
-| POST | /api/households | Create household |
-| PATCH | /api/households/:id | Update household |
-| DELETE | /api/households/:id | Delete household |
-
-## 10.5 Guest-event APIs
+## 10.4 Event APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/events/:id/guests | Retrieve event guests |
-| POST | /api/events/:id/guests | Assign guest |
-| PATCH | /api/guest-events/:id | Update RSVP |
-| DELETE | /api/guest-events/:id | Remove assignment |
+| GET | /api/v1/events | Retrieve events |
+| POST | /api/v1/events | Create event |
+| GET | /api/v1/events/:id | Retrieve event |
+| PATCH | /api/v1/events/:id | Update event |
+| DELETE | /api/v1/events/:id | Delete event |
 
-## 10.6 Task APIs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/tasks | Retrieve tasks |
-| POST | /api/tasks | Create task |
-| PATCH | /api/tasks/:id | Update task |
-| DELETE | /api/tasks/:id | Delete task |
-
-## 10.7 Expense APIs
+## 10.5 Guest and household APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/expenses | Retrieve expenses |
-| POST | /api/expenses | Create expense |
-| PATCH | /api/expenses/:id | Update expense |
-| DELETE | /api/expenses/:id | Delete expense |
+| GET | /api/v1/guests | Retrieve guests |
+| POST | /api/v1/guests | Add guest |
+| GET | /api/v1/guests/:id | Retrieve guest |
+| PATCH | /api/v1/guests/:id | Update guest |
+| DELETE | /api/v1/guests/:id | Delete guest |
+| GET | /api/v1/households | Retrieve households |
+| POST | /api/v1/households | Create household |
+| PATCH | /api/v1/households/:id | Update household |
+| DELETE | /api/v1/households/:id | Delete household |
+
+## 10.6 Guest-event APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/v1/events/:id/guests | Retrieve event guests |
+| POST | /api/v1/events/:id/guests | Assign guest |
+| PATCH | /api/v1/guest-events/:id | Update RSVP |
+| DELETE | /api/v1/guest-events/:id | Remove assignment |
+
+## 10.7 Task APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/v1/tasks | Retrieve tasks |
+| POST | /api/v1/tasks | Create task |
+| PATCH | /api/v1/tasks/:id | Update task |
+| DELETE | /api/v1/tasks/:id | Delete task |
+
+## 10.8 Expense APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/v1/expenses | Retrieve expenses |
+| POST | /api/v1/expenses | Create expense |
+| PATCH | /api/v1/expenses/:id | Update expense |
+| DELETE | /api/v1/expenses/:id | Delete expense |
 
 All APIs must implement request validation, authentication, authorization, and consistent error handling.
 
@@ -818,7 +830,7 @@ This principle must apply to all read, update, and delete operations.
 
 ## 12.1 Account lifecycle
 
-A user can create one active wedding at a time.
+A user can own one wedding. They can also accept manager invitations for other weddings and switch between accessible workspaces.
 
 After deleting the wedding, the account remains active and can create another wedding.
 
@@ -898,7 +910,7 @@ The backend should provide a dedicated dashboard summary endpoint.
 
 Example:
 
-GET /api/dashboard/summary
+GET /api/v1/dashboard/summary
 
 This endpoint should aggregate the required data using efficient MongoDB queries.
 
@@ -1108,7 +1120,7 @@ The architecture should allow the following features to be introduced as indepen
 |---|---|
 | Digital invitations | Invitation module |
 | WhatsApp notifications | Messaging integration |
-| Email invitations | Email service |
+| Guest email invitations | Email service |
 | Vendor management | Vendor module |
 | Accommodation | Accommodation module |
 | Travel coordination | Transportation module |
@@ -1116,9 +1128,9 @@ The architecture should allow the following features to be introduced as indepen
 | Wedding website | Public wedding pages |
 | Live streaming | Streaming provider integration |
 | Photo gallery | Media and gallery module |
-| Family collaboration | Membership and permissions module |
+| Advanced team roles | Membership and permissions module |
 
-These are future capabilities, not part of the MVP implementation.
+Wedding manager invitations and manager membership are part of the current MVP implementation. Guest-facing digital invitations and advanced team roles remain future capabilities.
 
 ---
 
@@ -1142,7 +1154,7 @@ These are future capabilities, not part of the MVP implementation.
 | Deployment | Vercel |
 | File storage | Future decision |
 | Account lifecycle | Account survives wedding deletion |
-| Wedding ownership | One active wedding per account |
+| Wedding ownership | One owned wedding per account; multiple manager memberships |
 | Household grouping | Optional |
 | Guest-event relationship | Separate GuestEvent collection |
 
