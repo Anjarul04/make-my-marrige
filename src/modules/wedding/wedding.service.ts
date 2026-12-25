@@ -16,6 +16,7 @@ export type WeddingSummary = {
   description?: string;
   weddingDate: string;
   timezone: string;
+  totalBudgetMinor: number;
   location: {
     city?: string;
     state?: string;
@@ -32,6 +33,7 @@ function toWeddingSummary(wedding: {
   description?: string;
   weddingDate: string;
   timezone: string;
+  totalBudgetMinor: number;
   location?: { city?: string; state?: string; country?: string };
 }): WeddingSummary {
   return {
@@ -43,6 +45,7 @@ function toWeddingSummary(wedding: {
     description: wedding.description,
     weddingDate: wedding.weddingDate,
     timezone: wedding.timezone,
+    totalBudgetMinor: wedding.totalBudgetMinor,
     location: wedding.location ?? {},
   };
 }
