@@ -261,7 +261,7 @@ RSVP statuses:
 - Not attending.
 - Maybe.
 
-For the MVP, the owner can update RSVP statuses manually. Guest-facing invitation links and automated RSVP collection will be added in a later release.
+Owners can update RSVP statuses manually or prepare private, expiring RSVP links for selected guests and events. Invitation links open the guest's email or WhatsApp app for the owner to send; guests can submit event-specific responses from the link.
 
 **Acceptance criteria:**
 
@@ -270,6 +270,7 @@ For the MVP, the owner can update RSVP statuses manually. Guest-facing invitatio
 - A guest can be assigned to multiple events.
 - RSVP status can be tracked independently for each event.
 - Users can search guests by name and filter by category or event.
+- Owners can prepare email or WhatsApp invitations and guests can submit event-specific RSVPs through private links.
 
 ### Module 5: Task management
 
@@ -446,11 +447,8 @@ To avoid scope creep, the following features will not be included in the first r
 
 | Feature | Planned stage |
 |---|---|
-| Digital invitation builder | Phase 2 |
-| Automated WhatsApp invitations | Phase 2 |
-| Automated guest invitations | Phase 2 |
-| Guest-facing RSVP links | Phase 2 |
-| Invitation delivery tracking | Phase 2 |
+| Rich digital invitation builder | Phase 2 |
+| Automated WhatsApp/email delivery and delivery tracking | Phase 2 |
 | Wedding website | Phase 3 |
 | Vendor discovery marketplace | Not planned |
 | Vendor management module | Phase 2 |

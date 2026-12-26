@@ -23,7 +23,7 @@ export function WeddingWorkspaceSidebar({
   fullName,
   role,
 }: {
-  active: "overview" | "events" | "tasks";
+  active: "overview" | "events" | "tasks" | "guests" | "invitations";
   fullName: string;
   role: "Owner" | "Manager";
 }) {
@@ -78,15 +78,21 @@ export function WeddingWorkspaceSidebar({
 
           <div className="wedding-workspace-nav-group">
             <span className="wedding-workspace-nav-heading">Guests</span>
-            <a href="/dashboard#guests">
-              <UsersRound size={17} aria-hidden="true" /> Guests
-            </a>
-            <SoonLink
-              href="/dashboard#invitations"
-              icon={<Mail size={17} aria-hidden="true" />}
+            <Link
+              className={active === "guests" ? "active" : ""}
+              href="/guests"
+              aria-current={active === "guests" ? "page" : undefined}
             >
+              <UsersRound size={17} aria-hidden="true" /> Guests
+            </Link>
+            <Link
+              className={active === "invitations" ? "active" : ""}
+              href="/guests/invitations"
+              aria-current={active === "invitations" ? "page" : undefined}
+            >
+              <Mail size={17} aria-hidden="true" />
               Invitations &amp; RSVP
-            </SoonLink>
+            </Link>
           </div>
 
           <div className="wedding-workspace-nav-group">

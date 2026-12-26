@@ -29,7 +29,7 @@ The goal is to create a database that is easy to understand and maintain, while 
 
 ### Not included in the MVP database
 
-Guest-facing invitation delivery, vendor marketplace, accommodation bookings, travel arrangements, live streaming, seating plans, and guest photo galleries. Wedding manager invitations are part of the current collaboration flow.
+Vendor marketplace, accommodation bookings, travel arrangements, live streaming, seating plans, and guest photo galleries. Guest invitations use private RSVP links with manual handoff to email or WhatsApp; delivery-provider integrations remain out of scope. Wedding manager invitations are part of the current collaboration flow.
 
 ---
 
@@ -79,6 +79,7 @@ The MVP will use the following collections:
 | `guests` | Individual guest records |
 | `households` | Optional family or household groups |
 | `guestEvents` | Guest-to-event assignments and RSVP status |
+| `guestInvitations` | Hashed guest RSVP tokens, selected events, expiry, and response state |
 | `tasks` | Wedding planning tasks |
 | `expenses` | Estimated and actual wedding expenses |
 | `contributions` | Money contributed by family members |
@@ -340,7 +341,9 @@ Examples include Engagement, Roka, Haldi, Mehendi, Sangeet, Wedding, Reception, 
 | `phone` | String | No | Contact number |
 | `email` | String | No | Email address |
 | `relationship` | String | No | Relationship to the couple |
-| `side` | String | Yes | Guest category |
+| `category` | String | Yes | `family`, `friends`, `relatives`, `vip`, or `other` |
+| `side` | String | Yes | Bride or groom side grouping |
+| `guestCount` | Number | Yes | Guest plus allowed accompanying members |
 | `foodPreference` | String | No | Food preference |
 | `notes` | String | No | Additional information |
 | `createdAt` | Date | Yes | Creation time |
@@ -388,6 +391,25 @@ Examples include Engagement, Roka, Haldi, Mehendi, Sangeet, Wedding, Reception, 
 - A guest can belong to zero or one household.
 - RSVP status does not belong in this collection because it can differ between events.
 - Phone numbers should be normalized where possible, preferably in international format.
+
+### 4.5.1 GuestInvitations collection
+
+**Purpose:** Stores private, expiring RSVP links for a guest and the events included in their invitation. Delivery is initiated by the wedding owner in their email or WhatsApp app.
+
+| Field | Type | Required | Description |
+|---|---|---:|---|
+| `_id` | ObjectId | Yes | Invitation ID |
+| `weddingId` | ObjectId | Yes | Reference to `weddings` |
+| `guestId` | ObjectId | Yes | Reference to `guests` |
+| `eventIds` | ObjectId[] | Yes | Events the guest may RSVP to |
+| `tokenHash` | String | Yes | Unique SHA-256 hash; raw token is never stored |
+| `expiresAt` | Date | Yes | Link expiry (30 days after creation) |
+| `revokedAt` | Date / null | No | Revocation time |
+| `respondedAt` | Date / null | No | RSVP submission time |
+| `channel` | String | Yes | `email` or `whatsapp` |
+| `createdAt`, `updatedAt` | Date | Yes | Record timestamps |
+
+The raw high-entropy token is returned only while preparing the delivery link. Public RSVP operations resolve the hash and may update only the invitation's guest-event assignments.
 
 ### 4.6 Households collection
 

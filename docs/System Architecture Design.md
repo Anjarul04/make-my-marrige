@@ -759,6 +759,8 @@ Email verification endpoints will also be introduced as part of production-ready
 | POST | /api/v1/households | Create household |
 | PATCH | /api/v1/households/:id | Update household |
 | DELETE | /api/v1/households/:id | Delete household |
+| POST | /api/v1/guest-invitations | Prepare guest invitation links for selected guests and events |
+| PATCH | /api/v1/guest-invitations/:token | Submit RSVP responses using a private invitation token |
 
 ## 10.6 Guest-event APIs
 
@@ -1132,7 +1134,7 @@ The architecture should allow the following features to be introduced as indepen
 | Photo gallery | Media and gallery module |
 | Advanced team roles | Membership and permissions module |
 
-Wedding manager invitations and manager membership are part of the current MVP implementation. Guest-facing digital invitations and advanced team roles remain future capabilities.
+Wedding manager invitations and manager membership are part of the current MVP implementation. Guest invitation links support RSVP collection, with owners handing off prepared links to email or WhatsApp; direct provider delivery and advanced team roles remain future capabilities.
 
 ---
 

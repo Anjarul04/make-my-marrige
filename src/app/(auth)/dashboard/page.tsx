@@ -262,9 +262,9 @@ async function WeddingOverview() {
               <Link className="primary" href="/events">
                 <PlusCircle size={17} aria-hidden="true" /> Add Event
               </Link>
-              <a href="#guests">
+              <Link href="/guests?new=1">
                 <UsersRound size={17} aria-hidden="true" /> Add Guest
-              </a>
+              </Link>
               <Link href="/tasks?new=1">
                 <ClipboardCheck size={17} aria-hidden="true" /> Create Task
               </Link>
@@ -351,9 +351,9 @@ async function WeddingOverview() {
                   <strong>{samplePlanning.awaitingGuests}</strong>
                 </div>
               </div>
-              <a className="wedding-overview-card-link" href="#guests">
+              <Link className="wedding-overview-card-link" href="/guests">
                 Manage Guest List <ArrowRight size={14} aria-hidden="true" />
-              </a>
+              </Link>
             </article>
 
             <article
@@ -533,9 +533,9 @@ async function WeddingOverview() {
           <Link href="/tasks">
             <ClipboardCheck size={18} aria-hidden="true" /> Tasks
           </Link>
-          <a href="#guests">
+          <Link href="/guests">
             <UsersRound size={18} aria-hidden="true" /> Guests
-          </a>
+          </Link>
         </nav>
       </div>
     </main>
