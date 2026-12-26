@@ -281,6 +281,7 @@ Functional requirements:
 - Edit tasks.
 - Delete tasks.
 - Set task title and description.
+- Categorize tasks by wedding-planning area.
 - Associate a task with a wedding event.
 - Set task deadlines.
 - Set task priority.
@@ -301,6 +302,9 @@ Task status:
 - To do.
 - In progress.
 - Completed.
+- Cancelled.
+
+Task categories include venue and decoration, catering and food, clothing and jewellery, photography and videography, invitations, guest accommodation, transportation, wedding ceremony, entertainment, and other.
 
 Example:
 

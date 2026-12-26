@@ -548,11 +548,13 @@ Task {
   weddingId: ObjectId
   eventId?: ObjectId
   title: string
+  category: "venue_decoration" | "catering_food" | "clothing_jewellery" | "photography_videography" | "invitations" | "guest_accommodation" | "transportation" | "wedding_ceremony" | "entertainment" | "other"
   description?: string
   assignedPerson?: string
-  deadline?: Date
-  priority: string
-  status: string
+  dueDate?: string
+  priority: "low" | "medium" | "high" | "urgent"
+  status: "todo" | "in_progress" | "completed" | "cancelled"
+  completedAt?: Date
   createdAt: Date
   updatedAt: Date
 }

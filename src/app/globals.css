@@ -3550,6 +3550,603 @@ body:has(.wedding-overview-shell) {
     font-size: 19px;
   }
 }
+.wedding-events-shell .wedding-overview-content {
+  width: min(100%, 1180px);
+  gap: 24px;
+}
+.wedding-events-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  border: 1px solid rgb(195 164 123 / 35%);
+  border-radius: 14px;
+  background: #fff;
+  padding: 26px 30px;
+}
+.wedding-events-intro h2,
+.wedding-event-dialog h2,
+.wedding-events-empty h3,
+.wedding-event-delete-dialog h2 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.wedding-events-intro p {
+  margin: 7px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.wedding-events-eyebrow {
+  color: #735a37;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.wedding-events-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wine);
+  font-size: 12px;
+}
+.wedding-events-date {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgb(195 164 123 / 50%);
+  border-radius: 10px;
+  background: var(--champagne-tint);
+  padding: 12px 14px;
+  color: var(--wine);
+}
+.wedding-events-date span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.wedding-events-date small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.wedding-events-date strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.wedding-events-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.wedding-events-toolbar,
+.wedding-events-filter-row,
+.wedding-events-counts,
+.wedding-events-tabs,
+.wedding-event-title-row,
+.wedding-event-meta,
+.wedding-event-card-footer,
+.wedding-event-card-footer > div,
+.wedding-event-dialog > header,
+.wedding-event-dialog form > footer,
+.wedding-event-delete-dialog footer {
+  display: flex;
+  align-items: center;
+}
+.wedding-events-toolbar {
+  justify-content: space-between;
+  gap: 16px;
+}
+.wedding-events-counts {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wedding-events-counts span {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 9px 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.wedding-events-counts strong {
+  margin-right: 4px;
+  color: var(--wine);
+  font-size: 14px;
+}
+.wedding-events-add,
+.wedding-events-empty button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--wine);
+  border-radius: 7px;
+  background: var(--wine);
+  padding: 0 15px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    transform 120ms ease;
+}
+.wedding-events-add:hover,
+.wedding-events-empty button:hover {
+  background: var(--wine-dark);
+}
+.wedding-events-add:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.wedding-events-filter-row {
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.wedding-events-tabs {
+  gap: 4px;
+  overflow-x: auto;
+}
+.wedding-events-tabs button {
+  flex: 0 0 auto;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 11px 12px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.wedding-events-tabs button.active {
+  border-bottom-color: var(--wine);
+  color: var(--wine);
+  font-weight: 600;
+}
+.wedding-events-sort {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.wedding-events-sort select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.wedding-events-list {
+  display: grid;
+  gap: 12px;
+}
+.wedding-event-card {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 18px;
+  box-shadow: 0 2px 12px rgb(41 42 44 / 3%);
+}
+.wedding-event-card-date {
+  display: flex;
+  width: 58px;
+  height: 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(195 164 123 / 35%);
+  border-radius: 9px;
+  background: var(--champagne-tint);
+  color: var(--wine);
+}
+.wedding-event-card-date strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+}
+.wedding-event-card-date span {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.wedding-event-card-main {
+  min-width: 0;
+}
+.wedding-event-title-row {
+  justify-content: space-between;
+  gap: 10px;
+}
+.wedding-event-title-row h3 {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+}
+.wedding-event-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: #f2ece2;
+  padding: 5px 9px;
+  color: #735a37;
+  font-size: 10px;
+}
+.wedding-event-status.confirmed {
+  background: var(--sage-tint);
+  color: var(--sage-dark);
+}
+.wedding-event-status.completed {
+  background: #eaf3ea;
+  color: #315b3a;
+}
+.wedding-event-status.cancelled {
+  background: #f9ecef;
+  color: var(--wine);
+}
+.wedding-event-meta {
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.wedding-event-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.wedding-event-meta svg {
+  color: var(--wine);
+}
+.wedding-event-description {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.wedding-event-card-footer {
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.wedding-event-card-footer > div {
+  gap: 10px;
+}
+.wedding-event-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: none;
+  padding: 3px;
+  color: var(--wine);
+  font-size: 11px;
+  cursor: pointer;
+}
+.wedding-event-text-action.delete {
+  color: #87515a;
+}
+.wedding-events-empty {
+  display: flex;
+  min-height: 260px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #d8cdbd;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 45%);
+  padding: 28px;
+  text-align: center;
+}
+.wedding-events-empty-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--wine-tint);
+  color: var(--wine);
+}
+.wedding-events-empty h3 {
+  margin-top: 12px;
+  font-size: 23px;
+}
+.wedding-events-empty p {
+  max-width: 350px;
+  margin: 7px 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.wedding-overview-event-title > span.completed {
+  background: #eaf3ea;
+  color: #315b3a;
+}
+.wedding-overview-event-title > span.cancelled {
+  background: #f9ecef;
+  color: var(--wine);
+}
+.wedding-events-notice {
+  margin: 0;
+  border: 1px solid #e9c9cf;
+  border-radius: 8px;
+  background: #fff5f6;
+  padding: 10px 12px;
+  color: #7d3040;
+  font-size: 12px;
+}
+.wedding-event-dialog-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: rgb(32 33 36 / 48%);
+  padding: 20px;
+}
+.wedding-event-dialog,
+.wedding-event-delete-dialog {
+  width: min(100%, 680px);
+  max-height: calc(100svh - 40px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--ivory-light);
+  padding: 24px;
+  box-shadow: 0 18px 60px rgb(32 33 36 / 22%);
+}
+.wedding-event-dialog > header {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.wedding-event-dialog > header p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.wedding-event-dialog h2 {
+  font-size: 26px;
+}
+.wedding-event-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--wine);
+  cursor: pointer;
+}
+.wedding-event-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.wedding-event-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.wedding-event-field.wide {
+  grid-column: 1 / -1;
+}
+.wedding-event-field > span:not(.optional) {
+  color: var(--wine);
+}
+.wedding-event-field .optional {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+.wedding-event-field input,
+.wedding-event-field select,
+.wedding-event-field textarea {
+  width: 100%;
+  min-height: 39px;
+  border: 1px solid #ddd7ce;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  padding: 9px 10px;
+  color: var(--ink);
+  font: 400 12px var(--font-body);
+}
+.wedding-event-field textarea {
+  resize: vertical;
+}
+.wedding-event-field input:focus,
+.wedding-event-field select:focus,
+.wedding-event-field textarea:focus {
+  border-color: var(--wine);
+  box-shadow: 0 0 0 3px rgb(84 38 56 / 10%);
+}
+.wedding-event-field input[aria-invalid="true"] {
+  border-color: #b24c5e;
+}
+.wedding-event-field small {
+  color: #9b3447;
+  font-size: 10px;
+  font-weight: 400;
+}
+.wedding-event-budget-input {
+  position: relative;
+}
+.wedding-event-budget-input > span {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 12px;
+}
+.wedding-event-budget-input input {
+  padding-left: 26px;
+}
+.wedding-event-dialog form > footer,
+.wedding-event-delete-dialog footer {
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 19px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.wedding-event-cancel,
+.wedding-event-delete-confirm {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  padding: 0 13px;
+  color: var(--ink);
+  font-size: 11px;
+  cursor: pointer;
+}
+.wedding-event-delete-confirm {
+  border-color: #8e3c4c;
+  background: #8e3c4c;
+  color: #fff;
+}
+.wedding-event-delete-dialog {
+  width: min(100%, 420px);
+  text-align: center;
+}
+.wedding-event-delete-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 9px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--wine-tint);
+  color: var(--wine);
+}
+.wedding-event-delete-dialog h2 {
+  font-size: 23px;
+}
+.wedding-event-delete-dialog p {
+  margin: 7px 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .wedding-events-shell .wedding-overview-content {
+    gap: 16px;
+  }
+  .wedding-events-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px;
+  }
+  .wedding-events-intro h2 {
+    font-size: 25px;
+  }
+  .wedding-events-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .wedding-events-counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wedding-events-counts span {
+    padding: 8px;
+    text-align: center;
+  }
+  .wedding-events-counts strong {
+    display: block;
+    margin: 0 0 2px;
+  }
+  .wedding-events-add {
+    width: 100%;
+  }
+  .wedding-events-filter-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .wedding-events-tabs {
+    width: 100%;
+  }
+  .wedding-events-sort {
+    align-self: flex-end;
+    min-height: 34px;
+  }
+  .wedding-event-card {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 10px;
+    padding: 13px;
+  }
+  .wedding-event-card-date {
+    width: 44px;
+    height: 54px;
+  }
+  .wedding-event-card-date strong {
+    font-size: 18px;
+  }
+  .wedding-event-title-row {
+    align-items: flex-start;
+  }
+  .wedding-event-title-row h3 {
+    font-size: 18px;
+  }
+  .wedding-event-status {
+    padding-inline: 7px;
+    font-size: 9px;
+  }
+  .wedding-event-meta {
+    gap: 7px 12px;
+  }
+  .wedding-event-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .wedding-event-dialog-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+  .wedding-event-dialog {
+    width: 100%;
+    max-height: 94svh;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 16px;
+  }
+  .wedding-event-form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .wedding-event-field.wide {
+    grid-column: auto;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .wedding-setup-field input,
   .wedding-setup-submit {
@@ -4813,5 +5410,883 @@ body:has(.wedding-overview-shell) {
     border-top: 1px solid var(--line);
     border-left: 0;
     padding: 12px 0 0;
+  }
+}
+
+/* Wedding Overview workspace shell follows the latest Stitch navigation. */
+.wedding-workspace-sidebar {
+  gap: 12px;
+  padding: 16px;
+}
+.wedding-workspace-sidebar-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.wedding-workspace-sidebar .wedding-overview-brand {
+  gap: 10px;
+  padding: 4px;
+}
+.wedding-workspace-sidebar .wedding-overview-brand img {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+}
+.wedding-workspace-sidebar .wedding-overview-brand strong {
+  font-size: 16px;
+}
+.wedding-workspace-sidebar .wedding-overview-brand small {
+  margin-top: 2px;
+  font-size: 11px;
+}
+.wedding-workspace-nav {
+  gap: 16px;
+  margin-top: 17px;
+}
+.wedding-workspace-sidebar .wedding-overview-nav a {
+  min-height: 36px;
+  gap: 10px;
+  padding-inline: 12px;
+  font-size: 12px;
+}
+.wedding-workspace-nav > .wedding-workspace-dashboard {
+  min-height: 40px;
+  background: transparent;
+  color: #625b55;
+}
+.wedding-workspace-nav > .wedding-workspace-dashboard.active {
+  background: var(--wine);
+  color: white;
+}
+.wedding-workspace-nav-group {
+  display: grid;
+  gap: 2px;
+}
+.wedding-workspace-nav-heading {
+  padding: 0 12px 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.wedding-workspace-sidebar .wedding-overview-nav a.wedding-workspace-soon-link {
+  justify-content: space-between;
+  gap: 8px;
+}
+.wedding-workspace-nav-label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.wedding-workspace-nav-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wedding-workspace-soon {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  padding: 2px 7px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.wedding-workspace-sidebar-account {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--line);
+  padding: 12px 4px 2px;
+}
+.wedding-workspace-sidebar-account > svg {
+  display: none;
+}
+.wedding-workspace-topbar {
+  min-height: 76px;
+  padding-inline: 28px;
+}
+.wedding-workspace-heading p {
+  margin-top: 3px;
+}
+.wedding-workspace-account {
+  gap: 12px;
+}
+.wedding-workspace-notifications {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: white;
+  color: var(--wine);
+}
+.wedding-workspace-profile-menu {
+  position: relative;
+}
+.wedding-workspace-profile-menu > summary {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  padding: 3px 11px 3px 4px;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.wedding-workspace-profile-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.wedding-workspace-profile-menu > summary > .wedding-overview-user-avatar {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+}
+.wedding-workspace-profile-name {
+  font-size: 12px;
+  font-weight: 500;
+}
+.wedding-workspace-profile-menu > summary > svg {
+  color: var(--muted);
+}
+.wedding-workspace-profile-menu[open] > summary {
+  border-color: #d5c2a8;
+}
+.wedding-workspace-profile-popover {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 9px);
+  right: 0;
+  display: grid;
+  width: min(310px, calc(100vw - 28px));
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  padding: 12px;
+  box-shadow: 0 12px 36px rgb(41 42 44 / 14%);
+}
+.wedding-workspace-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 11px;
+}
+.wedding-workspace-profile-identity > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+.wedding-workspace-profile-identity strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+.wedding-workspace-profile-identity small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.wedding-workspace-profile-popover .dashboard-workspace-switcher {
+  display: grid;
+  gap: 5px;
+}
+.wedding-workspace-profile-popover .dashboard-workspace-switcher > span {
+  display: block;
+}
+.wedding-workspace-profile-popover .dashboard-workspace-switcher select {
+  width: 100%;
+}
+.wedding-workspace-profile-actions {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.wedding-workspace-profile-actions > a {
+  color: var(--wine);
+  font-size: 11px;
+}
+.wedding-workspace-profile-actions .account-signout {
+  width: 100%;
+}
+.wedding-workspace-profile-actions .account-signout > .auth-submit {
+  width: 100%;
+  min-height: 37px;
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .wedding-workspace-topbar {
+    min-height: 64px;
+    padding-inline: 16px;
+  }
+  .wedding-workspace-notifications {
+    display: none;
+  }
+  .wedding-workspace-profile-name {
+    display: none;
+  }
+  .wedding-workspace-profile-menu > summary {
+    min-height: 38px;
+    padding-right: 7px;
+  }
+  .wedding-workspace-profile-menu > summary > svg {
+    width: 13px;
+  }
+  .wedding-workspace-profile-popover .dashboard-workspace-switcher {
+    display: grid;
+  }
+}
+
+.wedding-task-workspace {
+  display: grid;
+  gap: 18px;
+}
+.wedding-tasks-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  border: 1px solid rgb(195 164 123 / 35%);
+  border-radius: 14px;
+  background: white;
+  padding: 22px 26px;
+}
+.wedding-tasks-intro h2 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 600;
+}
+.wedding-tasks-intro p {
+  margin: 6px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.wedding-task-summary {
+  display: grid;
+  gap: 14px;
+}
+.wedding-task-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.wedding-task-stats article {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  padding: 14px;
+  box-shadow: 0 2px 10px rgb(41 42 44 / 3%);
+}
+.wedding-task-stat-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--wine-tint);
+  color: var(--wine);
+}
+.wedding-task-stat-icon.completed {
+  background: var(--sage-tint);
+  color: var(--sage-dark);
+}
+.wedding-task-stat-icon.pending {
+  background: var(--champagne-tint);
+  color: #735a37;
+}
+.wedding-task-stat-icon.overdue {
+  background: #fff0ee;
+  color: #a64042;
+}
+.wedding-task-stats article > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.wedding-task-stats small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.wedding-task-stats strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.1;
+}
+.wedding-task-stats p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+.wedding-task-progress {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  padding: 15px 17px;
+}
+.wedding-task-progress > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.wedding-task-progress > div:first-child strong {
+  color: var(--wine);
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+.wedding-task-progress p {
+  margin: 4px 0 9px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.wedding-task-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+.wedding-task-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--wine);
+  transition: width 180ms ease-out;
+}
+.wedding-task-list-section {
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  padding: 18px;
+  box-shadow: 0 2px 12px rgb(41 42 44 / 4%);
+}
+.wedding-task-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.wedding-task-list-heading h2 {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+}
+.wedding-task-list-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.wedding-task-list-heading .wedding-events-add {
+  width: auto;
+}
+.wedding-task-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wedding-task-filter-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wedding-task-filter-selects label {
+  position: relative;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--ivory-light);
+  padding: 0 9px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.wedding-task-filter-selects label > span {
+  display: none;
+}
+.wedding-task-filter-selects select {
+  max-width: 160px;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0 2px 0 0;
+  color: var(--ink);
+  font: 500 10px var(--font-body);
+}
+.wedding-task-filter-selects label > svg {
+  pointer-events: none;
+  color: var(--muted);
+}
+.wedding-task-search {
+  display: flex;
+  width: min(100%, 230px);
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0 9px;
+  color: var(--muted);
+}
+.wedding-task-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 11px var(--font-body);
+}
+.wedding-task-tabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.wedding-task-tabs button {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.wedding-task-tabs button.active {
+  border-bottom-color: var(--wine);
+  color: var(--wine);
+  font-weight: 600;
+}
+.wedding-task-tabs button > span {
+  border-radius: 999px;
+  background: var(--wine-tint);
+  padding: 2px 6px;
+  font-size: 9px;
+}
+.wedding-task-list {
+  display: grid;
+  gap: 9px;
+}
+.wedding-task-card {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  padding: 13px;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.wedding-task-card:hover {
+  border-color: #d7c3a8;
+  background: #fffefa;
+}
+.wedding-task-card.is-completed {
+  background: #fcfdfb;
+}
+.wedding-task-complete {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1.5px solid #c7c0b7;
+  border-radius: 50%;
+  background: white;
+  color: white;
+  cursor: pointer;
+}
+.wedding-task-complete.checked {
+  border-color: var(--sage-dark);
+  background: var(--sage-dark);
+}
+.wedding-task-complete:disabled {
+  cursor: default;
+}
+.wedding-task-card-copy {
+  min-width: 0;
+}
+.wedding-task-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wedding-task-card-top h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.wedding-task-card.is-completed .wedding-task-card-top h3 {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: #afa9a0;
+}
+.wedding-task-priority,
+.wedding-task-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--champagne-tint);
+  padding: 4px 8px;
+  color: #795b32;
+  font-size: 9px;
+  font-weight: 500;
+}
+.wedding-task-priority.high,
+.wedding-task-priority.urgent {
+  background: #f9ecef;
+  color: var(--wine);
+}
+.wedding-task-priority.low {
+  background: var(--sage-tint);
+  color: var(--sage-dark);
+}
+.wedding-task-description {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+.wedding-task-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 13px;
+  margin-top: 8px;
+  color: var(--muted);
+}
+.wedding-task-card-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+}
+.wedding-task-card-meta > span.overdue {
+  color: #a64042;
+}
+.wedding-task-category {
+  border-radius: 4px;
+  background: var(--ivory);
+  padding: 3px 6px;
+  color: #615e58;
+}
+.wedding-task-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.wedding-task-card-actions > a,
+.wedding-task-card-actions > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 3px;
+  color: var(--wine);
+  font: 500 10px var(--font-body);
+  cursor: pointer;
+}
+.wedding-task-card-actions .wedding-task-status {
+  color: #735a37;
+}
+.wedding-task-status.in_progress {
+  background: #eaf0f7;
+  color: #40566e;
+}
+.wedding-task-status.completed {
+  background: var(--sage-tint);
+  color: var(--sage-dark);
+}
+.wedding-task-status.cancelled {
+  background: #f1efec;
+  color: var(--muted);
+}
+.wedding-task-empty {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #d8cdbd;
+  border-radius: 9px;
+  background: var(--ivory-light);
+  padding: 25px;
+  text-align: center;
+}
+.wedding-task-empty > span {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--wine-tint);
+  color: var(--wine);
+}
+.wedding-task-empty h3 {
+  margin: 11px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+}
+.wedding-task-empty p {
+  max-width: 340px;
+  margin: 6px 0 14px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.wedding-task-empty > button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--wine);
+  border-radius: 6px;
+  background: var(--wine);
+  padding: 0 12px;
+  color: white;
+  font-size: 11px;
+  cursor: pointer;
+}
+.wedding-task-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  border: 1px solid #d5e5d4;
+  border-radius: 8px;
+  background: #f4faf2;
+  padding: 10px 12px;
+  color: #345c39;
+  font-size: 11px;
+}
+.wedding-task-notice.error {
+  border-color: #e9c9cf;
+  background: #fff5f6;
+  color: #7d3040;
+}
+.wedding-task-notice > button {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: currentColor;
+  cursor: pointer;
+}
+.wedding-task-dialog {
+  width: min(100%, 700px);
+}
+.wedding-task-back {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 7px;
+  color: var(--wine);
+  font-size: 11px;
+}
+.wedding-task-detail-content {
+  max-width: 940px;
+}
+.wedding-task-detail-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgb(41 42 44 / 4%);
+}
+.wedding-task-detail-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.wedding-task-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.wedding-task-detail-heading h2 {
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+}
+.wedding-task-detail-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.wedding-task-detail-actions .wedding-events-add,
+.wedding-task-detail-actions .wedding-event-cancel,
+.wedding-task-detail-delete {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+.wedding-task-detail-actions .wedding-event-cancel {
+  color: var(--wine);
+}
+.wedding-task-detail-delete {
+  border: 1px solid #e9c9cf;
+  background: white;
+  color: #8e3c4c;
+  cursor: pointer;
+}
+.wedding-task-detail-description {
+  margin: 18px 0 0;
+  color: #4d4b47;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.wedding-task-detail-description.muted {
+  color: #969089;
+  font-style: italic;
+}
+.wedding-task-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0 0;
+}
+.wedding-task-detail-grid > div {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ivory-light);
+  padding: 12px;
+}
+.wedding-task-detail-grid dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.wedding-task-detail-grid dt svg {
+  color: var(--wine);
+}
+.wedding-task-detail-grid dd {
+  margin: 7px 0 0 23px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.wedding-task-completed-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 18px 0 0;
+  color: var(--sage-dark);
+  font-size: 11px;
+}
+.wedding-task-completed-note span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sage-tint);
+}
+@media (max-width: 920px) {
+  .wedding-task-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wedding-task-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .wedding-task-search {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .wedding-tasks-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+  .wedding-tasks-intro h2 {
+    font-size: 24px;
+  }
+  .wedding-task-list-section {
+    padding: 13px;
+  }
+  .wedding-task-list-heading {
+    align-items: flex-start;
+  }
+  .wedding-task-list-heading .wedding-events-add {
+    width: auto;
+    min-height: 36px;
+    padding-inline: 10px;
+  }
+  .wedding-task-card {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 9px;
+    padding: 11px;
+  }
+  .wedding-task-card-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .wedding-task-detail-heading {
+    flex-direction: column;
+  }
+  .wedding-task-detail-heading h2 {
+    font-size: 25px;
+  }
+  .wedding-task-detail-actions {
+    justify-content: flex-start;
+  }
+  .wedding-task-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .wedding-task-detail-card {
+    padding: 17px;
   }
 }

@@ -498,6 +498,7 @@ A task can be linked to a particular event or remain a general wedding task.
 | `weddingId` | ObjectId | Yes | Reference to `weddings` |
 | `eventId` | ObjectId / null | No | Optional event reference |
 | `title` | String | Yes | Task title |
+| `category` | String | Yes | Wedding-planning category |
 | `description` | String | No | Task details |
 | `assignedPerson` | String | No | Person responsible |
 | `dueDate` | String / null | No | Date in `YYYY-MM-DD` |
@@ -511,6 +512,8 @@ A task can be linked to a particular event or remain a general wedding task.
 
 **Status values:** `todo`, `in_progress`, `completed`, `cancelled`
 
+**Category values:** `venue_decoration`, `catering_food`, `clothing_jewellery`, `photography_videography`, `invitations`, `guest_accommodation`, `transportation`, `wedding_ceremony`, `entertainment`, `other`
+
 **Example document:**
 
 ```json
@@ -519,6 +522,7 @@ A task can be linked to a particular event or remain a general wedding task.
   "weddingId": "675a20000000000000000001",
   "eventId": "675a40000000000000000001",
   "title": "Book the decoration service",
+  "category": "venue_decoration",
   "description": "Finalize decoration for the Haldi ceremony",
   "assignedPerson": "Brother",
   "dueDate": "2027-11-20",

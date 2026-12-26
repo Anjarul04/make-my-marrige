@@ -6,22 +6,21 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Bell,
   CalendarDays,
-  Check,
   CircleDollarSign,
   ClipboardCheck,
   Compass,
   Heart,
   MapPin,
   PlusCircle,
-  Settings,
   UsersRound,
 } from "lucide-react";
-import { LogoutButton } from "@/components/auth/logout-button";
-import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
+import { WeddingWorkspaceHeader } from "@/components/dashboard/wedding-workspace-header";
+import { WeddingWorkspaceSidebar } from "@/components/dashboard/wedding-workspace-navigation";
 import { serverEnv } from "@/config/env";
 import { getCurrentUser } from "@/modules/auth/auth.service";
+import { listEventsForWedding } from "@/modules/events/event.service";
+import { listTasksForWedding } from "@/modules/tasks/task.service";
 import {
   getWeddingForUser,
   getWeddingWorkspacesForUser,
@@ -132,103 +131,86 @@ async function WeddingOverview() {
   const wedding = await getWeddingForUser(user.id, user.activeWeddingId);
   if (!wedding) redirect("/wedding-setup");
   const workspaces = await getWeddingWorkspacesForUser(user.id);
+  const [weddingEvents, weddingTasks] = await Promise.all([
+    listEventsForWedding(wedding.id),
+    listTasksForWedding(wedding.id),
+  ]);
+  const overviewEvents = weddingEvents.length
+    ? weddingEvents
+        .filter(
+          (event) => event.status === "planned" || event.status === "confirmed",
+        )
+        .map((event) => ({
+          name: event.name,
+          status:
+            event.status === "confirmed"
+              ? "Confirmed"
+              : event.status === "completed"
+                ? "Completed"
+                : event.status === "cancelled"
+                  ? "Cancelled"
+                  : "Planning",
+          date: `${formatDate(event.eventDate)}${event.startTime ? ` - ${event.startTime}` : ""}`,
+          venue:
+            [event.venue?.name, event.venue?.city].filter(Boolean).join(", ") ||
+            "Venue to be decided",
+          guests: 0,
+        }))
+        .slice(0, 6)
+    : sampleEvents;
   const location = [wedding.location.city, wedding.location.state]
     .filter(Boolean)
     .join(", ");
+  const planning = weddingTasks.length
+    ? {
+        ...samplePlanning,
+        totalTasks: weddingTasks.length,
+        completedTasks: weddingTasks.filter(
+          (task) => task.status === "completed",
+        ).length,
+      }
+    : samplePlanning;
+  const dashboardTasks = weddingTasks.length
+    ? weddingTasks.slice(0, 5).map((task) => ({
+        title: task.title,
+        due: task.dueDate
+          ? `${formatDate(task.dueDate)}${task.eventId ? ` · ${weddingEvents.find((event) => event.id === task.eventId)?.name ?? "Wedding"}` : ""}`
+          : "Date not set",
+        status:
+          task.status === "completed"
+            ? "Done"
+            : task.priority === "urgent" || task.priority === "high"
+              ? "High"
+              : task.status === "cancelled"
+                ? "Cancelled"
+                : "Medium",
+      }))
+    : suggestedTasks;
 
   return (
     <main className="wedding-overview-shell" id="overview">
-      <aside
-        className="wedding-overview-sidebar"
-        aria-label="Primary navigation"
-      >
-        <div>
-          <Link className="wedding-overview-brand" href="/dashboard">
-            <Image
-              src="/images/wedding-setup-brand.jpg"
-              alt=""
-              width={42}
-              height={42}
-            />
-            <span>
-              <strong>Make My Marriage</strong>
-              <small>Every Moment, Beautifully Planned.</small>
-            </span>
-          </Link>
-          <nav className="wedding-overview-nav" aria-label="Wedding workspace">
-            <a className="active" href="#overview">
-              <Compass size={16} aria-hidden="true" /> Overview
-            </a>
-            <a href="#events">
-              <CalendarDays size={16} aria-hidden="true" /> Events
-            </a>
-            <a href="#guests">
-              <UsersRound size={16} aria-hidden="true" /> Guest List
-            </a>
-            <a href="#tasks">
-              <Check size={16} aria-hidden="true" /> Tasks
-            </a>
-            <a href="#budget">
-              <CircleDollarSign size={16} aria-hidden="true" /> Budget &amp;
-              Expenses
-            </a>
-            <a href="#contributions">
-              <Heart size={16} aria-hidden="true" /> Contributions
-            </a>
-            <Link href="/account">
-              <Settings size={16} aria-hidden="true" /> Settings
-            </Link>
-          </nav>
-        </div>
-        <Link className="wedding-overview-sidebar-account" href="/account">
-          <span className="wedding-overview-sidebar-avatar" aria-hidden="true">
-            {user.fullName.trim().charAt(0).toUpperCase()}
-          </span>
-          <span>
-            <strong>{user.fullName}</strong>
-            <small>
-              {wedding.ownerId === user.id ? "Owner" : "Manager"} - Wedding
-              Account
-            </small>
-          </span>
-          <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      </aside>
+      <WeddingWorkspaceSidebar
+        active="overview"
+        fullName={user.fullName}
+        role={wedding.ownerId === user.id ? "Owner" : "Manager"}
+      />
 
       <div className="wedding-overview-main">
-        <header className="wedding-overview-topbar">
-          <div>
-            <h1>Wedding Overview</h1>
-            <p>
-              Welcome back, {user.fullName.split(" ")[0]}! Let&apos;s make your
-              wedding journey beautiful and organised.
-            </p>
-          </div>
-          <div className="wedding-overview-account">
-            <span className="wedding-overview-bell" aria-hidden="true">
-              <Bell size={17} />
-            </span>
-            <WorkspaceSwitcher
-              activeWorkspaceId={wedding.id}
-              workspaces={workspaces.map(
-                ({ id, weddingTitle, brideName, groomName, role }) => ({
-                  id,
-                  title:
-                    weddingTitle?.trim() ||
-                    `The Wedding of ${brideName} & ${groomName}`,
-                  role,
-                }),
-              )}
-            />
-            <span className="wedding-overview-user-avatar" aria-hidden="true">
-              {user.fullName.trim().charAt(0).toUpperCase()}
-            </span>
-            <span className="wedding-overview-user-name">
-              {user.fullName.split(" ")[0]}
-            </span>
-            <LogoutButton />
-          </div>
-        </header>
+        <WeddingWorkspaceHeader
+          title="Wedding Overview"
+          welcome={`Welcome back, ${user.fullName.split(" ")[0]}!`}
+          fullName={user.fullName}
+          activeWorkspaceId={wedding.id}
+          workspaces={workspaces.map(
+            ({ id, weddingTitle, brideName, groomName, role }) => ({
+              id,
+              title:
+                weddingTitle?.trim() ||
+                `The Wedding of ${brideName} & ${groomName}`,
+              role,
+            }),
+          )}
+        />
 
         <div className="wedding-overview-content">
           <section
@@ -275,18 +257,17 @@ async function WeddingOverview() {
           >
             <div className="wedding-overview-quick-title">
               <h2>Quick Actions</h2>
-              <span>Sample data</span>
             </div>
             <div className="wedding-overview-quick-links">
-              <a className="primary" href="#events">
+              <Link className="primary" href="/events">
                 <PlusCircle size={17} aria-hidden="true" /> Add Event
-              </a>
+              </Link>
               <a href="#guests">
                 <UsersRound size={17} aria-hidden="true" /> Add Guest
               </a>
-              <a href="#tasks">
+              <Link href="/tasks?new=1">
                 <ClipboardCheck size={17} aria-hidden="true" /> Create Task
-              </a>
+              </Link>
               <a href="#budget">
                 <CircleDollarSign size={17} aria-hidden="true" /> Add Expense
               </a>
@@ -306,26 +287,36 @@ async function WeddingOverview() {
                   <h2 id="progress-heading">Wedding progress</h2>
                   <p>Overall planning milestones</p>
                 </div>
-                <strong>45%</strong>
+                <strong>
+                  {planning.totalTasks
+                    ? Math.round(
+                        (planning.completedTasks / planning.totalTasks) * 100,
+                      )
+                    : 0}
+                  %
+                </strong>
               </header>
               <div
                 className="wedding-overview-progress-track"
-                aria-label="Sample planning progress: 45 percent"
+                aria-label={`Wedding planning progress: ${planning.totalTasks ? Math.round((planning.completedTasks / planning.totalTasks) * 100) : 0} percent`}
               >
-                <span style={{ width: "45%" }} />
+                <span
+                  style={{
+                    width: `${planning.totalTasks ? Math.round((planning.completedTasks / planning.totalTasks) * 100) : 0}%`,
+                  }}
+                />
               </div>
               <div className="wedding-overview-metric-pairs">
                 <div>
                   <small>Tasks completed</small>
                   <strong>
-                    {samplePlanning.completedTasks} of{" "}
-                    {samplePlanning.totalTasks}
+                    {planning.completedTasks} of {planning.totalTasks}
                   </strong>
                 </div>
                 <div>
                   <small>Pending tasks</small>
                   <strong>
-                    {samplePlanning.totalTasks - samplePlanning.completedTasks}
+                    {planning.totalTasks - planning.completedTasks}
                   </strong>
                 </div>
               </div>
@@ -429,12 +420,12 @@ async function WeddingOverview() {
                   <h2>Upcoming Events</h2>
                   <p>Your ceremonies &amp; custom wedding functions</p>
                 </div>
-                <a href="#events">
+                <Link href="/events">
                   View All Events <ArrowRight size={14} aria-hidden="true" />
-                </a>
+                </Link>
               </header>
               <div className="wedding-overview-event-list">
-                {sampleEvents.map((event) => (
+                {overviewEvents.map((event) => (
                   <article
                     className="wedding-overview-event-card"
                     key={event.name}
@@ -445,7 +436,11 @@ async function WeddingOverview() {
                         className={
                           event.status === "Confirmed"
                             ? "confirmed"
-                            : "planning"
+                            : event.status === "Completed"
+                              ? "completed"
+                              : event.status === "Cancelled"
+                                ? "cancelled"
+                                : "planning"
                         }
                       >
                         {event.status}
@@ -457,10 +452,12 @@ async function WeddingOverview() {
                     <p>
                       <MapPin size={14} aria-hidden="true" /> {event.venue}
                     </p>
-                    <p>
-                      <UsersRound size={14} aria-hidden="true" /> {event.guests}{" "}
-                      Invited Guests
-                    </p>
+                    {event.guests > 0 ? (
+                      <p>
+                        <UsersRound size={14} aria-hidden="true" />{" "}
+                        {event.guests} Invited Guests
+                      </p>
+                    ) : null}
                   </article>
                 ))}
               </div>
@@ -473,10 +470,10 @@ async function WeddingOverview() {
                     <h2>Upcoming Tasks</h2>
                     <p>Suggested priorities for your week</p>
                   </div>
-                  <a href="#tasks">View All Tasks</a>
+                  <Link href="/tasks">View All Tasks</Link>
                 </header>
                 <ul className="wedding-overview-task-list">
-                  {suggestedTasks.map((task) => (
+                  {dashboardTasks.map((task) => (
                     <li key={task.title}>
                       <span className="wedding-overview-task-copy">
                         <strong>{task.title}</strong>
@@ -530,12 +527,12 @@ async function WeddingOverview() {
           <a className="active" href="#overview">
             <Compass size={18} aria-hidden="true" /> Overview
           </a>
-          <a href="#events">
+          <Link href="/events">
             <CalendarDays size={18} aria-hidden="true" /> Events
-          </a>
-          <a href="#tasks">
+          </Link>
+          <Link href="/tasks">
             <ClipboardCheck size={18} aria-hidden="true" /> Tasks
-          </a>
+          </Link>
           <a href="#guests">
             <UsersRound size={18} aria-hidden="true" /> Guests
           </a>
