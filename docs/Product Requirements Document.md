@@ -1,4 +1,5 @@
 ﻿# Make My Marriage
+
 ## Product Requirements Document (PRD)
 
 **Version:** 1.0  
@@ -56,6 +57,7 @@ Every module should be connected to the wedding so that the user can understand 
 They are the primary customers who create an account and manage their wedding.
 
 Typical needs:
+
 - Organize wedding functions.
 - Maintain guest lists.
 - Track wedding expenses.
@@ -80,7 +82,7 @@ This keeps the first release simple.
 
 ## 4. MVP scope and functional requirements
 
-The first release will contain five main areas:
+The first release will contain seven main areas:
 
 1. Authentication and wedding setup.
 2. Wedding dashboard.
@@ -88,8 +90,9 @@ The first release will contain five main areas:
 4. Guest management.
 5. Task management.
 6. Budget and expense management.
+7. Vendor management.
 
-Authentication and wedding setup form the foundation; the remaining four areas are the main planning modules.
+Authentication and wedding setup form the foundation; the remaining areas provide wedding planning and vendor booking management.
 
 ### Module 1: Authentication and wedding setup
 
@@ -129,18 +132,18 @@ Functional requirements:
 
 Dashboard components:
 
-| Component | Description |
-|---|---|
+| Component         | Description                      |
+| ----------------- | -------------------------------- |
 | Wedding countdown | Remaining days until the wedding |
-| Total events | Number of created events |
-| Total guests | Number of registered guests |
-| Pending tasks | Tasks that are not completed |
-| Completed tasks | Finished tasks |
-| Total budget | Estimated wedding budget |
-| Total expenses | Actual recorded expenditure |
-| Remaining budget | Budget minus actual expenses |
-| Upcoming events | Next scheduled functions |
-| Recent activities | Latest planning updates |
+| Total events      | Number of created events         |
+| Total guests      | Number of registered guests      |
+| Pending tasks     | Tasks that are not completed     |
+| Completed tasks   | Finished tasks                   |
+| Total budget      | Estimated wedding budget         |
+| Total expenses    | Actual recorded expenditure      |
+| Remaining budget  | Budget minus actual expenses     |
+| Upcoming events   | Next scheduled functions         |
+| Recent activities | Latest planning updates          |
 
 **Acceptance criteria:**
 
@@ -181,16 +184,16 @@ Functional requirements:
 
 Suggested event fields:
 
-| Field | Example |
-|---|---|
-| Event name | Haldi |
-| Event date | 15 February 2027 |
-| Start time | 10:00 AM |
-| End time | 1:00 PM |
-| Venue | Family residence |
-| Description | Haldi ceremony |
-| Event budget | ₹50,000 |
-| Status | Planned |
+| Field        | Example          |
+| ------------ | ---------------- |
+| Event name   | Haldi            |
+| Event date   | 15 February 2027 |
+| Start time   | 10:00 AM         |
+| End time     | 1:00 PM          |
+| Venue        | Family residence |
+| Description  | Haldi ceremony   |
+| Event budget | ₹50,000          |
+| Status       | Planned          |
 
 **Acceptance criteria:**
 
@@ -223,17 +226,17 @@ Functional requirements:
 
 Suggested guest fields:
 
-| Field | Example |
-|---|---|
-| Name | Rahul Sharma |
-| Phone | Guest phone number |
-| Email | Guest email |
-| Relationship | Friend |
-| Household | Sharma Family |
-| Category | Groom side |
-| Plus-one count | 1 |
-| Food preference | Vegetarian |
-| Notes | Close friend |
+| Field           | Example            |
+| --------------- | ------------------ |
+| Name            | Rahul Sharma       |
+| Phone           | Guest phone number |
+| Email           | Guest email        |
+| Relationship    | Friend             |
+| Household       | Sharma Family      |
+| Category        | Groom side         |
+| Plus-one count  | 1                  |
+| Food preference | Vegetarian         |
+| Notes           | Close friend       |
 
 Suggested guest categories:
 
@@ -249,10 +252,10 @@ Suggested guest categories:
 Example:
 
 | Guest | Haldi | Wedding | Reception |
-|---|---|---|---|
-| Rahul | Yes | Yes | Yes |
-| Amit | No | Yes | Yes |
-| Priya | Yes | Yes | No |
+| ----- | ----- | ------- | --------- |
+| Rahul | Yes   | Yes     | Yes       |
+| Amit  | No    | Yes     | Yes       |
+| Priya | Yes   | Yes     | No        |
 
 RSVP statuses:
 
@@ -309,11 +312,11 @@ Task categories include venue and decoration, catering and food, clothing and je
 
 Example:
 
-| Task | Event | Deadline | Priority | Status |
-|---|---|---|---|---|
-| Book venue | Wedding | 10 Jan | High | Completed |
-| Finalize flowers | Haldi | 15 Jan | Medium | In progress |
-| Confirm catering | Reception | 20 Jan | High | To do |
+| Task             | Event     | Deadline | Priority | Status      |
+| ---------------- | --------- | -------- | -------- | ----------- |
+| Book venue       | Wedding   | 10 Jan   | High     | Completed   |
+| Finalize flowers | Haldi     | 15 Jan   | Medium   | In progress |
+| Confirm catering | Reception | 20 Jan   | High     | To do       |
 
 Task responsibility is a planning field. Wedding Manager workspace access is controlled separately from task assignment.
 
@@ -358,17 +361,17 @@ Example expense categories:
 
 Suggested expense fields:
 
-| Field | Example |
-|---|---|
-| Expense name | Catering |
-| Category | Food |
-| Associated event | Wedding |
-| Estimated amount | ₹1,50,000 |
-| Actual amount | ₹1,65,000 |
-| Amount paid | ₹1,00,000 |
-| Remaining payment | ₹65,000 |
-| Payment status | Partially paid |
-| Paid by | Groom's family |
+| Field             | Example        |
+| ----------------- | -------------- |
+| Expense name      | Catering       |
+| Category          | Food           |
+| Associated event  | Wedding        |
+| Estimated amount  | ₹1,50,000      |
+| Actual amount     | ₹1,65,000      |
+| Amount paid       | ₹1,00,000      |
+| Remaining payment | ₹65,000        |
+| Payment status    | Partially paid |
+| Paid by           | Groom's family |
 
 Important calculations:
 
@@ -388,6 +391,23 @@ The application should also display event-wise and family-wise expenditure summa
 - Users can identify unpaid and partially paid expenses.
 - Family contributions can be recorded separately.
 - The system displays budget utilization.
+
+### Module 7: Vendor management
+
+**Objective:** Keep selected wedding vendors, their event bookings, contact details, and payment progress together.
+
+Functional requirements:
+
+- Add, view, edit, and remove wedding vendors.
+- Categorize vendors by service (photography, catering, decoration, makeup, venue, planning, music, transportation, mehndi, or other).
+- Store a contact person, phone number, optional email, business address, and notes.
+- Track a booking status of pending, confirmed, or cancelled.
+- Assign a vendor to one or more wedding events.
+- Record booking and service dates.
+- Store an agreed package amount and dated vendor payments; derive the outstanding balance.
+- Search, filter, sort, and export the wedding's vendor list.
+
+Vendor payments are tracked with the vendor booking and are not automatically copied into the expense collection. This avoids double-counting spending in dashboard totals. Users can continue recording budget expenses separately.
 
 ---
 
@@ -415,6 +435,7 @@ The application should make this journey straightforward, even for users who are
 ## 6. Non-functional requirements
 
 ### Security
+
 - Secure password storage.
 - Authentication-protected application pages.
 - Authorization on every private data operation.
@@ -422,11 +443,13 @@ The application should make this journey straightforward, even for users who are
 - Input validation and secure file handling.
 
 ### Performance
+
 - Dashboard should load efficiently.
 - Search and filtering should remain responsive.
 - Database queries should retrieve only the required wedding data.
 
 ### Usability
+
 - Responsive desktop, tablet, and mobile layouts.
 - Simple navigation.
 - Clear forms and error messages.
@@ -434,6 +457,7 @@ The application should make this journey straightforward, even for users who are
 - Consistent design across modules.
 
 ### Data integrity
+
 - Validate dates, amounts, and required fields.
 - Avoid duplicate wedding records for the same account.
 - Maintain accurate budget calculations.
@@ -445,24 +469,23 @@ The application should make this journey straightforward, even for users who are
 
 To avoid scope creep, the following features will not be included in the first release.
 
-| Feature | Planned stage |
-|---|---|
-| Rich digital invitation builder | Phase 2 |
-| Automated WhatsApp/email delivery and delivery tracking | Phase 2 |
-| Wedding website | Phase 3 |
-| Vendor discovery marketplace | Not planned |
-| Vendor management module | Phase 2 |
-| Accommodation management | Phase 2 |
-| Travel and pickup management | Phase 2 |
-| Live streaming | Phase 3 |
-| QR-based shared photo gallery | Phase 3 |
-| Seating management | Phase 3 |
-| Advanced team roles and per-module permissions | Phase 2 |
-| Emergency coordination | Phase 2 |
-| Wedding-day run sheet | Phase 2 |
-| Advanced analytics | Phase 3 |
+| Feature                                                 | Planned stage |
+| ------------------------------------------------------- | ------------- |
+| Rich digital invitation builder                         | Phase 2       |
+| Automated WhatsApp/email delivery and delivery tracking | Phase 2       |
+| Wedding website                                         | Phase 3       |
+| Vendor discovery marketplace                            | Not planned   |
+| Accommodation management                                | Phase 2       |
+| Travel and pickup management                            | Phase 2       |
+| Live streaming                                          | Phase 3       |
+| QR-based shared photo gallery                           | Phase 3       |
+| Seating management                                      | Phase 3       |
+| Advanced team roles and per-module permissions          | Phase 2       |
+| Emergency coordination                                  | Phase 2       |
+| Wedding-day run sheet                                   | Phase 2       |
+| Advanced analytics                                      | Phase 3       |
 
-The budget module can record vendors and payees as simple text information in the MVP. A dedicated vendor-management module can be introduced later.
+Vendor discovery is not planned. The dedicated vendor management module tracks vendors already selected by the wedding workspace; it does not provide a marketplace or vendor recommendations. Expense vendor/payee text remains available for expense records that are not managed through a vendor booking.
 
 ---
 
@@ -473,6 +496,7 @@ The wedding will be the central entity of the application.
 Proposed database collections:
 
 ### User
+
 - _id
 - name
 - email
@@ -480,6 +504,7 @@ Proposed database collections:
 - createdAt
 
 ### Wedding
+
 - _id
 - ownerId
 - brideName
@@ -492,6 +517,7 @@ Proposed database collections:
 - updatedAt
 
 ### Event
+
 - _id
 - weddingId
 - name
@@ -504,6 +530,7 @@ Proposed database collections:
 - status
 
 ### Guest
+
 - _id
 - weddingId
 - householdId
@@ -517,6 +544,7 @@ Proposed database collections:
 - notes
 
 ### Household
+
 - _id
 - weddingId
 - householdName
@@ -524,6 +552,7 @@ Proposed database collections:
 - notes
 
 ### GuestEvent
+
 - _id
 - weddingId
 - guestId
@@ -533,6 +562,7 @@ Proposed database collections:
 - respondedAt
 
 ### Task
+
 - _id
 - weddingId
 - eventId
@@ -544,6 +574,7 @@ Proposed database collections:
 - status
 
 ### Expense
+
 - _id
 - weddingId
 - eventId
@@ -556,6 +587,26 @@ Proposed database collections:
 - paymentStatus
 - paymentDate
 - notes
+
+### Vendor
+
+- _id
+- weddingId
+- name
+- category
+- contactPerson
+- phone
+- email
+- bookingStatus
+- eventIds
+- bookingDate
+- serviceDate
+- agreedAmountMinor
+- payments (amountMinor, paidOn, note)
+- address
+- notes
+- createdAt
+- updatedAt
 
 **Important database principle:** Every wedding-related record should contain a weddingId. All data queries must also check that the logged-in user owns the wedding. This prevents one user's data from appearing in another user's account.
 
@@ -585,6 +636,7 @@ The initial product should be tested with realistic wedding data, including mult
 ## 10. Future product roadmap
 
 ### Phase 1 — MVP: Wedding planning foundation
+
 - Authentication.
 - Wedding setup.
 - Dashboard.
@@ -594,6 +646,7 @@ The initial product should be tested with realistic wedding data, including mult
 - Budget and expenses.
 
 ### Phase 2 — Wedding coordination
+
 - Digital invitations.
 - WhatsApp and email integration.
 - Automatic RSVP collection.
@@ -603,6 +656,7 @@ The initial product should be tested with realistic wedding data, including mult
 - Emergency and day-of coordination.
 
 ### Phase 3 — Wedding experience
+
 - Wedding website.
 - Live streaming.
 - QR photo sharing.
@@ -627,7 +681,7 @@ The following principles should guide development:
 
 ## 12. Final MVP definition
 
-Make My Marriage MVP is a single-owner wedding management application that enables a bride or groom to create a wedding workspace and manage multiple events, guests, event-wise guest lists, planning tasks, and wedding expenses from one centralized dashboard.
+Make My Marriage is a wedding management application that enables a bride or groom to create a wedding workspace and manage multiple events, guests, event-wise guest lists, planning tasks, wedding expenses, and selected vendor bookings from one centralized dashboard.
 
 **The primary goal of the MVP is not to provide every possible wedding service. It is to solve the four core problems of wedding planning:**
 

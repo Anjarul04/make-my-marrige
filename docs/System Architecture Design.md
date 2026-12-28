@@ -1,4 +1,5 @@
 # Make My Marriage
+
 # System Design & Architecture Document
 
 **Document Version:** 1.0  
@@ -45,49 +46,54 @@ Each account can own one wedding and manage multiple invited wedding workspaces.
 
 # 2. Technology Stack
 
-| Layer | Technology |
-|---|---|
-| Architecture | Modular Monolith |
-| Frontend framework | Next.js |
-| Frontend library | React |
-| Backend runtime | Node.js |
-| Programming language | TypeScript |
-| Database | MongoDB Atlas |
-| ODM | Mongoose |
-| API architecture | REST |
-| API implementation | Next.js Route Handlers |
-| Authentication | Custom authentication |
-| Session management | Database-backed sessions |
-| Password hashing | Argon2id |
-| Validation | Zod |
-| Styling | Tailwind CSS |
-| UI components | Shadcn UI |
-| Deployment | Vercel |
-| Database hosting | MongoDB Atlas |
+| Layer                | Technology               |
+| -------------------- | ------------------------ |
+| Architecture         | Modular Monolith         |
+| Frontend framework   | Next.js                  |
+| Frontend library     | React                    |
+| Backend runtime      | Node.js                  |
+| Programming language | TypeScript               |
+| Database             | MongoDB Atlas            |
+| ODM                  | Mongoose                 |
+| API architecture     | REST                     |
+| API implementation   | Next.js Route Handlers   |
+| Authentication       | Custom authentication    |
+| Session management   | Database-backed sessions |
+| Password hashing     | Argon2id                 |
+| Validation           | Zod                      |
+| Styling              | Tailwind CSS             |
+| UI components        | Shadcn UI                |
+| Deployment           | Vercel                   |
+| Database hosting     | MongoDB Atlas            |
 
 ### 2.1 Technology responsibilities
 
 **Next.js**
+
 - Render application pages.
 - Handle frontend routing.
 - Implement backend API endpoints.
 - Handle server-side operations.
 
 **Node.js**
+
 - Execute server-side application logic.
 
 **MongoDB Atlas**
+
 - Store user accounts.
 - Store wedding information.
 - Store events, guests, tasks, and expenses.
 
 **Mongoose**
+
 - Define database schemas.
 - Validate data.
 - Manage database operations.
 - Handle relationships between documents.
 
 **Zod**
+
 - Validate incoming API requests.
 - Ensure data types and required fields are correct.
 
@@ -110,12 +116,14 @@ Browser → Next.js Application → Business Modules → MongoDB Atlas
 ### Component responsibilities
 
 **Client layer**
+
 - User interface.
 - Forms and interactions.
 - Dashboard.
 - Data presentation.
 
 **Application layer**
+
 - API endpoints.
 - Request validation.
 - Authentication.
@@ -123,12 +131,14 @@ Browser → Next.js Application → Business Modules → MongoDB Atlas
 - Business logic.
 
 **Data access layer**
+
 - Mongoose models.
 - Database queries.
 - Data persistence.
 - Ownership-scoped queries.
 
 **Database layer**
+
 - MongoDB collections.
 - Indexes.
 - Document relationships.
@@ -190,6 +200,7 @@ The application will contain the following business modules.
 ## 4.1 Authentication Module
 
 Responsibilities:
+
 - User registration.
 - User login.
 - User logout.
@@ -201,6 +212,7 @@ Responsibilities:
 - Email verification.
 
 Dependencies:
+
 - User model.
 - Session model.
 - Authentication utilities.
@@ -208,6 +220,7 @@ Dependencies:
 ## 4.2 Wedding Module
 
 Responsibilities:
+
 - Create wedding.
 - Retrieve wedding details.
 - Update wedding information.
@@ -221,6 +234,7 @@ The Wedding module represents the central entity of the application.
 ## 4.3 Event Module
 
 Responsibilities:
+
 - Create wedding events.
 - Update events.
 - Delete events.
@@ -232,6 +246,7 @@ Responsibilities:
 ## 4.4 Guest Module
 
 Responsibilities:
+
 - Add and update guests.
 - Delete guests.
 - Search and filter guests.
@@ -242,6 +257,7 @@ Responsibilities:
 ## 4.5 Task Module
 
 Responsibilities:
+
 - Create tasks.
 - Update tasks.
 - Delete tasks.
@@ -253,6 +269,7 @@ Responsibilities:
 ## 4.6 Budget Module
 
 Responsibilities:
+
 - Manage estimated wedding budget.
 - Record expenses.
 - Track payments.
@@ -260,6 +277,16 @@ Responsibilities:
 - Generate expense summaries.
 - Calculate budget utilization.
 - Associate expenses with events.
+
+## 4.7 Vendor Module
+
+Responsibilities:
+
+- Create, list, update, and remove selected wedding vendors.
+- Validate each vendor's event assignments against the active wedding.
+- Store booking status, contacts, package amount, and payment entries.
+- Derive paid amount and outstanding balance from payment history.
+- Keep vendor payment tracking separate from dashboard expense totals.
 
 ---
 
@@ -362,6 +389,7 @@ The initial database will contain the following collections:
 7. guestEvents
 8. tasks
 9. expenses
+10. vendors
 
 ## 6.3 Entity relationships
 
@@ -376,6 +404,7 @@ erDiagram
     WEDDING ||--o{ HOUSEHOLD : contains
     WEDDING ||--o{ TASK : contains
     WEDDING ||--o{ EXPENSE : contains
+    WEDDING ||--o{ VENDOR : books
 
     HOUSEHOLD o|--o{ GUEST : groups
 
@@ -384,6 +413,7 @@ erDiagram
 
     EVENT o|--o{ TASK : organizes
     EVENT o|--o{ EXPENSE : tracks
+    EVENT }o--o{ VENDOR : serves
 ```
 
 ### Relationship rules
@@ -399,6 +429,7 @@ erDiagram
 - An event can contain multiple guests.
 - An event can have multiple tasks and expenses.
 - A task or expense can optionally be associated with an event.
+- A vendor can be assigned to multiple events in the same wedding workspace.
 
 Household grouping is optional.
 
@@ -424,6 +455,7 @@ User {
 ```
 
 Important constraints:
+
 - Email must be unique.
 - Password must never be stored as plain text.
 - activeWeddingId identifies the workspace currently selected in the dashboard; membership is checked against ownerId or managerIds.
@@ -462,6 +494,7 @@ Wedding {
 ```
 
 Initial defaults:
+
 - Currency: INR.
 - Timezone: Asia/Kolkata.
 
@@ -589,31 +622,60 @@ For example:
 
 The API can expose formatted rupee amounts to the frontend.
 
+## 7.10 Vendor Collection
+
+```typescript
+Vendor {
+  _id: ObjectId
+  weddingId: ObjectId
+  name: string
+  category: string
+  contactPerson: string
+  phone: string
+  email?: string
+  bookingStatus: "pending" | "confirmed" | "cancelled"
+  allEvents: boolean
+  eventIds: ObjectId[]
+  bookingDate?: string
+  serviceDate?: string
+  agreedAmountMinor: number
+  payments: Array<{ amountMinor: number; paidOn: string; note?: string }>
+  address?: string
+  notes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+Vendor payment entries are embedded in the vendor booking. Total paid and remaining balance are derived from those entries. Vendor payments are not automatically copied to expenses and do not affect dashboard expense totals. Vendor document uploads require a separately configured file-storage provider and are not part of this implementation.
+
 ---
 
 # 8. Database Indexing Strategy
 
 Indexes should support the most common application queries.
 
-| Collection | Index | Purpose |
-|---|---|---|
-| users | email (unique) | Login lookup |
-| users | activeWeddingId | Find current workspace |
-| sessions | tokenHash (unique) | Session lookup |
-| sessions | expiresAt (TTL) | Expired session cleanup |
-| weddings | ownerId (unique) | One owned wedding per account |
-| weddings | managerIds | Find workspaces managed by an account |
-| weddingInvitations | tokenHash (unique) | Resolve invite links without raw tokens |
-| events | weddingId + eventDate | Event listing |
-| guests | weddingId + name | Guest search |
-| guests | weddingId + householdId | Household lookup |
-| households | weddingId | Household listing |
-| guestEvents | guestId + eventId (unique) | Prevent duplicate assignment |
-| guestEvents | weddingId + eventId | Event guest list |
-| tasks | weddingId + status | Task filtering |
-| tasks | weddingId + deadline | Upcoming tasks |
-| expenses | weddingId + category | Expense reports |
-| expenses | weddingId + eventId | Event-wise expenses |
+| Collection         | Index                                | Purpose                                 |
+| ------------------ | ------------------------------------ | --------------------------------------- |
+| users              | email (unique)                       | Login lookup                            |
+| users              | activeWeddingId                      | Find current workspace                  |
+| sessions           | tokenHash (unique)                   | Session lookup                          |
+| sessions           | expiresAt (TTL)                      | Expired session cleanup                 |
+| weddings           | ownerId (unique)                     | One owned wedding per account           |
+| weddings           | managerIds                           | Find workspaces managed by an account   |
+| weddingInvitations | tokenHash (unique)                   | Resolve invite links without raw tokens |
+| events             | weddingId + eventDate                | Event listing                           |
+| guests             | weddingId + name                     | Guest search                            |
+| guests             | weddingId + householdId              | Household lookup                        |
+| households         | weddingId                            | Household listing                       |
+| guestEvents        | guestId + eventId (unique)           | Prevent duplicate assignment            |
+| guestEvents        | weddingId + eventId                  | Event guest list                        |
+| tasks              | weddingId + status                   | Task filtering                          |
+| tasks              | weddingId + deadline                 | Upcoming tasks                          |
+| expenses           | weddingId + category                 | Expense reports                         |
+| expenses           | weddingId + eventId                  | Event-wise expenses                     |
+| vendors            | weddingId + name                     | Wedding vendor directory                |
+| vendors            | weddingId + category + bookingStatus | Vendor filtering                        |
 
 Additional indexes should be introduced based on actual query patterns.
 
@@ -708,88 +770,101 @@ The application will expose REST APIs through Next.js Route Handlers.
 
 ## 10.1 Authentication APIs
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/v1/auth/signup | Register |
-| POST | /api/v1/auth/login | Login |
-| POST | /api/v1/auth/logout | Logout |
-| GET | /api/v1/auth/session | Current session |
-| POST | /api/v1/auth/forgot-password | Request password reset |
-| POST | /api/v1/auth/reset-password | Reset password |
+| Method | Endpoint                     | Description            |
+| ------ | ---------------------------- | ---------------------- |
+| POST   | /api/v1/auth/signup          | Register               |
+| POST   | /api/v1/auth/login           | Login                  |
+| POST   | /api/v1/auth/logout          | Logout                 |
+| GET    | /api/v1/auth/session         | Current session        |
+| POST   | /api/v1/auth/forgot-password | Request password reset |
+| POST   | /api/v1/auth/reset-password  | Reset password         |
 
 Email verification endpoints will also be introduced as part of production-ready authentication.
 
 ## 10.2 Wedding APIs
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/v1/weddings | Create wedding |
-| PATCH | /api/v1/weddings | Update wedding |
+| Method | Endpoint         | Description    |
+| ------ | ---------------- | -------------- |
+| POST   | /api/v1/weddings | Create wedding |
+| PATCH  | /api/v1/weddings | Update wedding |
 
 ## 10.3 Wedding manager and workspace APIs
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/v1/wedding-invitations | Send a Wedding Manager invitation by email |
-| DELETE | /api/v1/wedding-invitations/:id | Revoke a pending invitation |
-| POST | /api/v1/wedding-invitations/:token/accept | Accept an invitation for the signed-in email |
-| POST | /api/v1/wedding-invitations/:token/decline | Decline an invitation for the signed-in email |
-| PATCH | /api/v1/workspaces/active | Switch the current workspace after membership validation |
+| Method | Endpoint                                   | Description                                              |
+| ------ | ------------------------------------------ | -------------------------------------------------------- |
+| POST   | /api/v1/wedding-invitations                | Send a Wedding Manager invitation by email               |
+| DELETE | /api/v1/wedding-invitations/:id            | Revoke a pending invitation                              |
+| POST   | /api/v1/wedding-invitations/:token/accept  | Accept an invitation for the signed-in email             |
+| POST   | /api/v1/wedding-invitations/:token/decline | Decline an invitation for the signed-in email            |
+| PATCH  | /api/v1/workspaces/active                  | Switch the current workspace after membership validation |
 
 ## 10.4 Event APIs
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/v1/events | Retrieve events |
-| POST | /api/v1/events | Create event |
-| GET | /api/v1/events/:id | Retrieve event |
-| PATCH | /api/v1/events/:id | Update event |
-| DELETE | /api/v1/events/:id | Delete event |
+| Method | Endpoint           | Description     |
+| ------ | ------------------ | --------------- |
+| GET    | /api/v1/events     | Retrieve events |
+| POST   | /api/v1/events     | Create event    |
+| GET    | /api/v1/events/:id | Retrieve event  |
+| PATCH  | /api/v1/events/:id | Update event    |
+| DELETE | /api/v1/events/:id | Delete event    |
 
 ## 10.5 Guest and household APIs
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/v1/guests | Retrieve guests |
-| POST | /api/v1/guests | Add guest |
-| GET | /api/v1/guests/:id | Retrieve guest |
-| PATCH | /api/v1/guests/:id | Update guest |
-| DELETE | /api/v1/guests/:id | Delete guest |
-| GET | /api/v1/households | Retrieve households |
-| POST | /api/v1/households | Create household |
-| PATCH | /api/v1/households/:id | Update household |
-| DELETE | /api/v1/households/:id | Delete household |
-| POST | /api/v1/guest-invitations | Prepare guest invitation links for selected guests and events |
-| PATCH | /api/v1/guest-invitations/:token | Submit RSVP responses using a private invitation token |
+| Method | Endpoint                         | Description                                                   |
+| ------ | -------------------------------- | ------------------------------------------------------------- |
+| GET    | /api/v1/guests                   | Retrieve guests                                               |
+| POST   | /api/v1/guests                   | Add guest                                                     |
+| GET    | /api/v1/guests/:id               | Retrieve guest                                                |
+| PATCH  | /api/v1/guests/:id               | Update guest                                                  |
+| DELETE | /api/v1/guests/:id               | Delete guest                                                  |
+| GET    | /api/v1/households               | Retrieve households                                           |
+| POST   | /api/v1/households               | Create household                                              |
+| PATCH  | /api/v1/households/:id           | Update household                                              |
+| DELETE | /api/v1/households/:id           | Delete household                                              |
+| POST   | /api/v1/guest-invitations        | Prepare guest invitation links for selected guests and events |
+| PATCH  | /api/v1/guest-invitations/:token | Submit RSVP responses using a private invitation token        |
 
 ## 10.6 Guest-event APIs
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/v1/events/:id/guests | Retrieve event guests |
-| POST | /api/v1/events/:id/guests | Assign guest |
-| PATCH | /api/v1/guest-events/:id | Update RSVP |
-| DELETE | /api/v1/guest-events/:id | Remove assignment |
+| Method | Endpoint                  | Description           |
+| ------ | ------------------------- | --------------------- |
+| GET    | /api/v1/events/:id/guests | Retrieve event guests |
+| POST   | /api/v1/events/:id/guests | Assign guest          |
+| PATCH  | /api/v1/guest-events/:id  | Update RSVP           |
+| DELETE | /api/v1/guest-events/:id  | Remove assignment     |
 
 ## 10.7 Task APIs
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/v1/tasks | Retrieve tasks |
-| POST | /api/v1/tasks | Create task |
-| PATCH | /api/v1/tasks/:id | Update task |
-| DELETE | /api/v1/tasks/:id | Delete task |
+| Method | Endpoint          | Description    |
+| ------ | ----------------- | -------------- |
+| GET    | /api/v1/tasks     | Retrieve tasks |
+| POST   | /api/v1/tasks     | Create task    |
+| PATCH  | /api/v1/tasks/:id | Update task    |
+| DELETE | /api/v1/tasks/:id | Delete task    |
 
 ## 10.8 Expense APIs
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/v1/expenses | Retrieve expenses |
-| POST | /api/v1/expenses | Create expense |
-| PATCH | /api/v1/expenses/:id | Update expense |
-| DELETE | /api/v1/expenses/:id | Delete expense |
+| Method | Endpoint             | Description       |
+| ------ | -------------------- | ----------------- |
+| GET    | /api/v1/expenses     | Retrieve expenses |
+| POST   | /api/v1/expenses     | Create expense    |
+| PATCH  | /api/v1/expenses/:id | Update expense    |
+| DELETE | /api/v1/expenses/:id | Delete expense    |
 
 All APIs must implement request validation, authentication, authorization, and consistent error handling.
+
+## 10.9 Vendor APIs
+
+| Method | Endpoint                     | Description                           |
+| ------ | ---------------------------- | ------------------------------------- |
+| GET    | /api/v1/vendors              | Retrieve the active wedding's vendors |
+| POST   | /api/v1/vendors              | Create a vendor booking               |
+| GET    | /api/v1/vendors/:id          | Retrieve a vendor booking             |
+| PATCH  | /api/v1/vendors/:id          | Update vendor details                 |
+| DELETE | /api/v1/vendors/:id          | Remove a vendor booking               |
+| POST   | /api/v1/vendors/:id/payments | Record a vendor payment               |
+
+Every vendor operation is scoped to the authenticated active wedding. Event assignments are validated against that same wedding.
 
 ---
 
@@ -822,7 +897,7 @@ Instead, the query must be scoped to the authenticated user's wedding:
 ```typescript
 Guest.findOne({
   _id: guestId,
-  weddingId: authenticatedWeddingId
+  weddingId: authenticatedWeddingId,
 });
 ```
 
@@ -970,16 +1045,19 @@ flowchart TD
 Three environments are recommended:
 
 **Development**
+
 - Local Next.js development.
 - Local environment variables.
 - Development MongoDB database.
 
 **Staging**
+
 - Preview deployment.
 - Separate staging database.
 - Integration and acceptance testing.
 
 **Production**
+
 - Production deployment.
 - Production MongoDB database.
 - Production secrets.
@@ -1087,7 +1165,9 @@ Production logs should contain useful operational information without exposing p
 The application should include the following testing levels.
 
 ### Unit testing
+
 Test:
+
 - Budget calculations.
 - Task status calculations.
 - Authentication utilities.
@@ -1095,7 +1175,9 @@ Test:
 - Business service logic.
 
 ### Integration testing
+
 Test:
+
 - Database operations.
 - Authentication flows.
 - Guest-event assignments.
@@ -1103,7 +1185,9 @@ Test:
 - Cascade deletion.
 
 ### End-to-end testing
+
 Test:
+
 - Registration and login.
 - Wedding creation.
 - Event creation.
@@ -1120,19 +1204,19 @@ Security tests should specifically attempt to access another user's wedding data
 
 The architecture should allow the following features to be introduced as independent modules:
 
-| Future feature | Architectural extension |
-|---|---|
-| Digital invitations | Invitation module |
-| WhatsApp notifications | Messaging integration |
-| Guest email invitations | Email service |
-| Vendor management | Vendor module |
-| Accommodation | Accommodation module |
-| Travel coordination | Transportation module |
-| Emergency coordination | Emergency module |
-| Wedding website | Public wedding pages |
-| Live streaming | Streaming provider integration |
-| Photo gallery | Media and gallery module |
-| Advanced team roles | Membership and permissions module |
+| Future feature          | Architectural extension           |
+| ----------------------- | --------------------------------- |
+| Digital invitations     | Invitation module                 |
+| WhatsApp notifications  | Messaging integration             |
+| Guest email invitations | Email service                     |
+| Vendor management       | Vendor module                     |
+| Accommodation           | Accommodation module              |
+| Travel coordination     | Transportation module             |
+| Emergency coordination  | Emergency module                  |
+| Wedding website         | Public wedding pages              |
+| Live streaming          | Streaming provider integration    |
+| Photo gallery           | Media and gallery module          |
+| Advanced team roles     | Membership and permissions module |
 
 Wedding manager invitations and manager membership are part of the current MVP implementation. Guest invitation links support RSVP collection, with owners handing off prepared links to email or WhatsApp; direct provider delivery and advanced team roles remain future capabilities.
 
@@ -1140,27 +1224,27 @@ Wedding manager invitations and manager membership are part of the current MVP i
 
 # 21. Final Architecture Decisions
 
-| Decision | Selected approach |
-|---|---|
-| Architecture | Modular Monolith |
-| Framework | Next.js |
-| Runtime | Node.js |
-| Language | TypeScript (recommended) |
-| Database | MongoDB Atlas |
-| ODM | Mongoose (recommended) |
-| API | REST |
-| API implementation | Next.js Route Handlers |
-| Authentication | Custom |
-| Session strategy | Database-backed sessions |
-| Password hashing | Argon2id |
-| Validation | Zod (recommended) |
-| UI | Tailwind CSS + Shadcn UI |
-| Deployment | Vercel |
-| File storage | Future decision |
-| Account lifecycle | Account survives wedding deletion |
-| Wedding ownership | One owned wedding per account; multiple manager memberships |
-| Household grouping | Optional |
-| Guest-event relationship | Separate GuestEvent collection |
+| Decision                 | Selected approach                                           |
+| ------------------------ | ----------------------------------------------------------- |
+| Architecture             | Modular Monolith                                            |
+| Framework                | Next.js                                                     |
+| Runtime                  | Node.js                                                     |
+| Language                 | TypeScript (recommended)                                    |
+| Database                 | MongoDB Atlas                                               |
+| ODM                      | Mongoose (recommended)                                      |
+| API                      | REST                                                        |
+| API implementation       | Next.js Route Handlers                                      |
+| Authentication           | Custom                                                      |
+| Session strategy         | Database-backed sessions                                    |
+| Password hashing         | Argon2id                                                    |
+| Validation               | Zod (recommended)                                           |
+| UI                       | Tailwind CSS + Shadcn UI                                    |
+| Deployment               | Vercel                                                      |
+| File storage             | Future decision                                             |
+| Account lifecycle        | Account survives wedding deletion                           |
+| Wedding ownership        | One owned wedding per account; multiple manager memberships |
+| Household grouping       | Optional                                                    |
+| Guest-event relationship | Separate GuestEvent collection                              |
 
 ---
 

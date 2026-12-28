@@ -23,7 +23,8 @@ export function WeddingWorkspaceSidebar({
   fullName,
   role,
 }: {
-  active: "overview" | "events" | "tasks" | "guests" | "invitations";
+  active:
+    "overview" | "events" | "tasks" | "guests" | "invitations" | "vendors";
   fullName: string;
   role: "Owner" | "Manager";
 }) {
@@ -102,12 +103,13 @@ export function WeddingWorkspaceSidebar({
             <a href="/dashboard#budget">
               <CircleDollarSign size={17} aria-hidden="true" /> Expenses
             </a>
-            <SoonLink
-              href="/dashboard#vendors"
-              icon={<Store size={17} aria-hidden="true" />}
+            <Link
+              className={active === "vendors" ? "active" : ""}
+              href="/vendors"
+              aria-current={active === "vendors" ? "page" : undefined}
             >
-              My Vendors
-            </SoonLink>
+              <Store size={17} aria-hidden="true" /> My Vendors
+            </Link>
             <SoonLink
               href="/dashboard#discover-vendors"
               icon={<Search size={17} aria-hidden="true" />}

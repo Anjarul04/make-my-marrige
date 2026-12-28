@@ -1,4 +1,5 @@
 ﻿# Make My Marriage
+
 ## Database Design Document
 
 **Version:** 1.0  
@@ -26,26 +27,27 @@ The goal is to create a database that is easy to understand and maintain, while 
 - Task and deadline management
 - Budget and expense tracking
 - Family contribution tracking
+- Wedding vendor bookings and payment tracking
 
 ### Not included in the MVP database
 
-Vendor marketplace, accommodation bookings, travel arrangements, live streaming, seating plans, and guest photo galleries. Guest invitations use private RSVP links with manual handoff to email or WhatsApp; delivery-provider integrations remain out of scope. Wedding manager invitations are part of the current collaboration flow.
+Vendor marketplace, accommodation bookings, travel arrangements, live streaming, seating plans, guest photo galleries, and vendor document uploads. Guest invitations use private RSVP links with manual handoff to email or WhatsApp; delivery-provider integrations remain out of scope. Wedding manager invitations are part of the current collaboration flow.
 
 ---
 
 ## 2. Database technology and conventions
 
-| Area | Decision |
-|---|---|
-| Database | MongoDB Atlas |
-| Data model | Document-oriented |
-| ODM | Mongoose |
-| Primary identifier | MongoDB ObjectId |
-| Field naming | camelCase |
-| Validation | Zod at API boundaries and Mongoose schema validation |
-| Timestamps | `createdAt` and `updatedAt` |
-| Default currency | INR |
-| Default timezone | Asia/Kolkata |
+| Area               | Decision                                             |
+| ------------------ | ---------------------------------------------------- |
+| Database           | MongoDB Atlas                                        |
+| Data model         | Document-oriented                                    |
+| ODM                | Mongoose                                             |
+| Primary identifier | MongoDB ObjectId                                     |
+| Field naming       | camelCase                                            |
+| Validation         | Zod at API boundaries and Mongoose schema validation |
+| Timestamps         | `createdAt` and `updatedAt`                          |
+| Default currency   | INR                                                  |
+| Default timezone   | Asia/Kolkata                                         |
 
 ### 2.1 General conventions
 
@@ -69,20 +71,21 @@ This prevents common floating-point calculation errors.
 
 The MVP will use the following collections:
 
-| Collection | Responsibility |
-|---|---|
-| `users` | User account information |
-| `sessions` | Active login sessions |
-| `weddings` | Main wedding information and settings |
-| `weddingInvitations` | Secure invitations for wedding manager access |
-| `events` | Wedding functions and ceremonies |
-| `guests` | Individual guest records |
-| `households` | Optional family or household groups |
-| `guestEvents` | Guest-to-event assignments and RSVP status |
-| `guestInvitations` | Hashed guest RSVP tokens, selected events, expiry, and response state |
-| `tasks` | Wedding planning tasks |
-| `expenses` | Estimated and actual wedding expenses |
-| `contributions` | Money contributed by family members |
+| Collection           | Responsibility                                                         |
+| -------------------- | ---------------------------------------------------------------------- |
+| `users`              | User account information                                               |
+| `sessions`           | Active login sessions                                                  |
+| `weddings`           | Main wedding information and settings                                  |
+| `weddingInvitations` | Secure invitations for wedding manager access                          |
+| `events`             | Wedding functions and ceremonies                                       |
+| `guests`             | Individual guest records                                               |
+| `households`         | Optional family or household groups                                    |
+| `guestEvents`        | Guest-to-event assignments and RSVP status                             |
+| `guestInvitations`   | Hashed guest RSVP tokens, selected events, expiry, and response state  |
+| `tasks`              | Wedding planning tasks                                                 |
+| `expenses`           | Estimated and actual wedding expenses                                  |
+| `contributions`      | Money contributed by family members                                    |
+| `vendors`            | Wedding vendor contacts, bookings, agreed amounts, and payment history |
 
 The `guestEvents` collection is particularly important. It connects guests and events and allows every guest to have a different RSVP status for each function.
 
@@ -94,17 +97,17 @@ The `guestEvents` collection is particularly important. It connects guests and e
 
 **Purpose:** Stores account and authentication-related information.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Unique user ID |
-| `fullName` | String | Yes | User's name |
-| `email` | String | Yes | Normalized email address |
-| `passwordHash` | String | Yes | Secure password hash |
-| `emailVerifiedAt` | Date / null | No | Email verification time |
-| `activeWeddingId` | ObjectId / null | No | Currently selected wedding workspace |
-| `status` | String | Yes | `active` or `suspended` |
-| `createdAt` | Date | Yes | Account creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field             | Type            | Required | Description                          |
+| ----------------- | --------------- | -------: | ------------------------------------ |
+| `_id`             | ObjectId        |      Yes | Unique user ID                       |
+| `fullName`        | String          |      Yes | User's name                          |
+| `email`           | String          |      Yes | Normalized email address             |
+| `passwordHash`    | String          |      Yes | Secure password hash                 |
+| `emailVerifiedAt` | Date / null     |       No | Email verification time              |
+| `activeWeddingId` | ObjectId / null |       No | Currently selected wedding workspace |
+| `status`          | String          |      Yes | `active` or `suspended`              |
+| `createdAt`       | Date            |      Yes | Account creation time                |
+| `updatedAt`       | Date            |      Yes | Last update time                     |
 
 **Example document:**
 
@@ -134,14 +137,14 @@ The `guestEvents` collection is particularly important. It connects guests and e
 
 **Purpose:** Manages authenticated user sessions using our custom authentication approach.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Session ID |
-| `userId` | ObjectId | Yes | Reference to `users` |
-| `tokenHash` | String | Yes | Hash of the session token |
-| `expiresAt` | Date | Yes | Session expiration |
-| `lastUsedAt` | Date | No | Last activity time |
-| `createdAt` | Date | Yes | Session creation time |
+| Field        | Type     | Required | Description               |
+| ------------ | -------- | -------: | ------------------------- |
+| `_id`        | ObjectId |      Yes | Session ID                |
+| `userId`     | ObjectId |      Yes | Reference to `users`      |
+| `tokenHash`  | String   |      Yes | Hash of the session token |
+| `expiresAt`  | Date     |      Yes | Session expiration        |
+| `lastUsedAt` | Date     |       No | Last activity time        |
+| `createdAt`  | Date     |      Yes | Session creation time     |
 
 **Example document:**
 
@@ -168,23 +171,23 @@ The `guestEvents` collection is particularly important. It connects guests and e
 
 **Purpose:** Stores the main wedding information. Other wedding-related collections reference this document.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Wedding ID |
-| `ownerId` | ObjectId | Yes | Reference to `users` |
-| `managerIds` | ObjectId[] | Yes | User accounts with Wedding Manager access |
-| `brideName` | String | Yes | Bride's name |
-| `groomName` | String | Yes | Groom's name |
-| `weddingTitle` | String | No | Optional display title for the wedding workspace |
-| `description` | String | No | Optional short description of the celebration |
-| `weddingDate` | String | Yes | Date in `YYYY-MM-DD` format |
-| `timezone` | String | Yes | IANA timezone |
-| `location` | Object | No | General wedding location |
-| `totalBudgetMinor` | Number | Yes | Total planned budget in paise |
-| `currency` | String | Yes | Default `INR` |
-| `status` | String | Yes | `active` or `deleting` |
-| `createdAt` | Date | Yes | Creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field              | Type       | Required | Description                                      |
+| ------------------ | ---------- | -------: | ------------------------------------------------ |
+| `_id`              | ObjectId   |      Yes | Wedding ID                                       |
+| `ownerId`          | ObjectId   |      Yes | Reference to `users`                             |
+| `managerIds`       | ObjectId[] |      Yes | User accounts with Wedding Manager access        |
+| `brideName`        | String     |      Yes | Bride's name                                     |
+| `groomName`        | String     |      Yes | Groom's name                                     |
+| `weddingTitle`     | String     |       No | Optional display title for the wedding workspace |
+| `description`      | String     |       No | Optional short description of the celebration    |
+| `weddingDate`      | String     |      Yes | Date in `YYYY-MM-DD` format                      |
+| `timezone`         | String     |      Yes | IANA timezone                                    |
+| `location`         | Object     |       No | General wedding location                         |
+| `totalBudgetMinor` | Number     |      Yes | Total planned budget in paise                    |
+| `currency`         | String     |      Yes | Default `INR`                                    |
+| `status`           | String     |      Yes | `active` or `deleting`                           |
+| `createdAt`        | Date       |      Yes | Creation time                                    |
+| `updatedAt`        | Date       |      Yes | Last update time                                 |
 
 The `location` object can contain:
 
@@ -235,20 +238,20 @@ The example budget represents ₹15,00,000.
 
 **Purpose:** Records single-use invitations for a person to join an existing wedding workspace as a Wedding Manager.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Invitation ID |
-| `weddingId` | ObjectId | Yes | Wedding receiving the manager |
-| `invitedBy` | ObjectId | Yes | Owner who sent the invitation |
-| `email` | String | Yes | Normalized invited account email |
-| `role` | String | Yes | `manager` |
-| `tokenHash` | String | Yes | SHA-256 hash of the invitation token |
-| `expiresAt` | Date | Yes | Expiry, seven days after creation |
-| `acceptedAt` | Date / null | No | Acceptance time |
-| `acceptedBy` | ObjectId / null | No | Account that accepted |
-| `declinedAt` | Date / null | No | Decline time |
-| `revokedAt` | Date / null | No | Owner revocation time |
-| `createdAt` / `updatedAt` | Date | Yes | Timestamps |
+| Field                     | Type            | Required | Description                          |
+| ------------------------- | --------------- | -------: | ------------------------------------ |
+| `_id`                     | ObjectId        |      Yes | Invitation ID                        |
+| `weddingId`               | ObjectId        |      Yes | Wedding receiving the manager        |
+| `invitedBy`               | ObjectId        |      Yes | Owner who sent the invitation        |
+| `email`                   | String          |      Yes | Normalized invited account email     |
+| `role`                    | String          |      Yes | `manager`                            |
+| `tokenHash`               | String          |      Yes | SHA-256 hash of the invitation token |
+| `expiresAt`               | Date            |      Yes | Expiry, seven days after creation    |
+| `acceptedAt`              | Date / null     |       No | Acceptance time                      |
+| `acceptedBy`              | ObjectId / null |       No | Account that accepted                |
+| `declinedAt`              | Date / null     |       No | Decline time                         |
+| `revokedAt`               | Date / null     |       No | Owner revocation time                |
+| `createdAt` / `updatedAt` | Date            |      Yes | Timestamps                           |
 
 The raw high-entropy token is emailed once and never stored. Acceptance requires a signed-in user whose normalized email matches the invitation. Accepting adds that user to `weddings.managerIds` and switches their active workspace to the invited wedding. Other memberships remain available through the workspace switcher.
 
@@ -258,22 +261,22 @@ The raw high-entropy token is emailed once and never stored. Acceptance requires
 
 Examples include Engagement, Roka, Haldi, Mehendi, Sangeet, Wedding, Reception, and Walima.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Event ID |
-| `weddingId` | ObjectId | Yes | Reference to `weddings` |
-| `name` | String | Yes | Event name |
-| `eventType` | String | Yes | Standard type or `custom` |
-| `description` | String | No | Event details |
-| `eventDate` | String | Yes | Local date, `YYYY-MM-DD` |
-| `startTime` | String | No | Local time, `HH:mm` |
-| `endTime` | String | No | Local time, `HH:mm` |
-| `timezone` | String | Yes | IANA timezone |
-| `venue` | Object | No | Event-specific venue |
-| `estimatedBudgetMinor` | Number | No | Estimated budget in paise |
-| `status` | String | Yes | Event status |
-| `createdAt` | Date | Yes | Creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field                  | Type     | Required | Description               |
+| ---------------------- | -------- | -------: | ------------------------- |
+| `_id`                  | ObjectId |      Yes | Event ID                  |
+| `weddingId`            | ObjectId |      Yes | Reference to `weddings`   |
+| `name`                 | String   |      Yes | Event name                |
+| `eventType`            | String   |      Yes | Standard type or `custom` |
+| `description`          | String   |       No | Event details             |
+| `eventDate`            | String   |      Yes | Local date, `YYYY-MM-DD`  |
+| `startTime`            | String   |       No | Local time, `HH:mm`       |
+| `endTime`              | String   |       No | Local time, `HH:mm`       |
+| `timezone`             | String   |      Yes | IANA timezone             |
+| `venue`                | Object   |       No | Event-specific venue      |
+| `estimatedBudgetMinor` | Number   |       No | Estimated budget in paise |
+| `status`               | String   |      Yes | Event status              |
+| `createdAt`            | Date     |      Yes | Creation time             |
+| `updatedAt`            | Date     |      Yes | Last update time          |
 
 **Event type values:**
 
@@ -332,22 +335,22 @@ Examples include Engagement, Roka, Haldi, Mehendi, Sangeet, Wedding, Reception, 
 
 **Purpose:** Stores individual people invited to the wedding.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Guest ID |
-| `weddingId` | ObjectId | Yes | Reference to `weddings` |
-| `householdId` | ObjectId / null | No | Optional household reference |
-| `name` | String | Yes | Guest name |
-| `phone` | String | No | Contact number |
-| `email` | String | No | Email address |
-| `relationship` | String | No | Relationship to the couple |
-| `category` | String | Yes | `family`, `friends`, `relatives`, `vip`, or `other` |
-| `side` | String | Yes | Bride or groom side grouping |
-| `guestCount` | Number | Yes | Guest plus allowed accompanying members |
-| `foodPreference` | String | No | Food preference |
-| `notes` | String | No | Additional information |
-| `createdAt` | Date | Yes | Creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field            | Type            | Required | Description                                         |
+| ---------------- | --------------- | -------: | --------------------------------------------------- |
+| `_id`            | ObjectId        |      Yes | Guest ID                                            |
+| `weddingId`      | ObjectId        |      Yes | Reference to `weddings`                             |
+| `householdId`    | ObjectId / null |       No | Optional household reference                        |
+| `name`           | String          |      Yes | Guest name                                          |
+| `phone`          | String          |       No | Contact number                                      |
+| `email`          | String          |       No | Email address                                       |
+| `relationship`   | String          |       No | Relationship to the couple                          |
+| `category`       | String          |      Yes | `family`, `friends`, `relatives`, `vip`, or `other` |
+| `side`           | String          |      Yes | Bride or groom side grouping                        |
+| `guestCount`     | Number          |      Yes | Guest plus allowed accompanying members             |
+| `foodPreference` | String          |       No | Food preference                                     |
+| `notes`          | String          |       No | Additional information                              |
+| `createdAt`      | Date            |      Yes | Creation time                                       |
+| `updatedAt`      | Date            |      Yes | Last update time                                    |
 
 **Side values:**
 
@@ -396,18 +399,18 @@ Examples include Engagement, Roka, Haldi, Mehendi, Sangeet, Wedding, Reception, 
 
 **Purpose:** Stores private, expiring RSVP links for a guest and the events included in their invitation. Delivery is initiated by the wedding owner in their email or WhatsApp app.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Invitation ID |
-| `weddingId` | ObjectId | Yes | Reference to `weddings` |
-| `guestId` | ObjectId | Yes | Reference to `guests` |
-| `eventIds` | ObjectId[] | Yes | Events the guest may RSVP to |
-| `tokenHash` | String | Yes | Unique SHA-256 hash; raw token is never stored |
-| `expiresAt` | Date | Yes | Link expiry (30 days after creation) |
-| `revokedAt` | Date / null | No | Revocation time |
-| `respondedAt` | Date / null | No | RSVP submission time |
-| `channel` | String | Yes | `email` or `whatsapp` |
-| `createdAt`, `updatedAt` | Date | Yes | Record timestamps |
+| Field                    | Type        | Required | Description                                    |
+| ------------------------ | ----------- | -------: | ---------------------------------------------- |
+| `_id`                    | ObjectId    |      Yes | Invitation ID                                  |
+| `weddingId`              | ObjectId    |      Yes | Reference to `weddings`                        |
+| `guestId`                | ObjectId    |      Yes | Reference to `guests`                          |
+| `eventIds`               | ObjectId[]  |      Yes | Events the guest may RSVP to                   |
+| `tokenHash`              | String      |      Yes | Unique SHA-256 hash; raw token is never stored |
+| `expiresAt`              | Date        |      Yes | Link expiry (30 days after creation)           |
+| `revokedAt`              | Date / null |       No | Revocation time                                |
+| `respondedAt`            | Date / null |       No | RSVP submission time                           |
+| `channel`                | String      |      Yes | `email` or `whatsapp`                          |
+| `createdAt`, `updatedAt` | Date        |      Yes | Record timestamps                              |
 
 The raw high-entropy token is returned only while preparing the delivery link. Public RSVP operations resolve the hash and may update only the invitation's guest-event assignments.
 
@@ -415,15 +418,15 @@ The raw high-entropy token is returned only while preparing the delivery link. P
 
 **Purpose:** Groups guests belonging to the same family or household.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Household ID |
-| `weddingId` | ObjectId | Yes | Reference to `weddings` |
-| `householdName` | String | Yes | Family or household name |
-| `address` | Object | No | Household address |
-| `notes` | String | No | Additional information |
-| `createdAt` | Date | Yes | Creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field           | Type     | Required | Description              |
+| --------------- | -------- | -------: | ------------------------ |
+| `_id`           | ObjectId |      Yes | Household ID             |
+| `weddingId`     | ObjectId |      Yes | Reference to `weddings`  |
+| `householdName` | String   |      Yes | Family or household name |
+| `address`       | Object   |       No | Household address        |
+| `notes`         | String   |       No | Additional information   |
+| `createdAt`     | Date     |      Yes | Creation time            |
+| `updatedAt`     | Date     |      Yes | Last update time         |
 
 **Example document:**
 
@@ -463,18 +466,18 @@ For example:
 
 One RSVP field on the `guests` document cannot represent these different responses correctly.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Assignment ID |
-| `weddingId` | ObjectId | Yes | Reference to `weddings` |
-| `guestId` | ObjectId | Yes | Reference to `guests` |
-| `eventId` | ObjectId | Yes | Reference to `events` |
-| `rsvpStatus` | String | Yes | RSVP response |
-| `plusOnesAllowed` | Number | Yes | Number of permitted additional guests |
-| `plusOnesAttending` | Number | Yes | Number of additional guests attending |
-| `respondedAt` | Date / null | No | Response time |
-| `createdAt` | Date | Yes | Assignment creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field               | Type        | Required | Description                           |
+| ------------------- | ----------- | -------: | ------------------------------------- |
+| `_id`               | ObjectId    |      Yes | Assignment ID                         |
+| `weddingId`         | ObjectId    |      Yes | Reference to `weddings`               |
+| `guestId`           | ObjectId    |      Yes | Reference to `guests`                 |
+| `eventId`           | ObjectId    |      Yes | Reference to `events`                 |
+| `rsvpStatus`        | String      |      Yes | RSVP response                         |
+| `plusOnesAllowed`   | Number      |      Yes | Number of permitted additional guests |
+| `plusOnesAttending` | Number      |      Yes | Number of additional guests attending |
+| `respondedAt`       | Date / null |       No | Response time                         |
+| `createdAt`         | Date        |      Yes | Assignment creation time              |
+| `updatedAt`         | Date        |      Yes | Last update time                      |
 
 **RSVP status values:**
 
@@ -514,21 +517,21 @@ One RSVP field on the `guests` document cannot represent these different respons
 
 A task can be linked to a particular event or remain a general wedding task.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Task ID |
-| `weddingId` | ObjectId | Yes | Reference to `weddings` |
-| `eventId` | ObjectId / null | No | Optional event reference |
-| `title` | String | Yes | Task title |
-| `category` | String | Yes | Wedding-planning category |
-| `description` | String | No | Task details |
-| `assignedPerson` | String | No | Person responsible |
-| `dueDate` | String / null | No | Date in `YYYY-MM-DD` |
-| `priority` | String | Yes | Task priority |
-| `status` | String | Yes | Task status |
-| `completedAt` | Date / null | No | Completion time |
-| `createdAt` | Date | Yes | Creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field            | Type            | Required | Description               |
+| ---------------- | --------------- | -------: | ------------------------- |
+| `_id`            | ObjectId        |      Yes | Task ID                   |
+| `weddingId`      | ObjectId        |      Yes | Reference to `weddings`   |
+| `eventId`        | ObjectId / null |       No | Optional event reference  |
+| `title`          | String          |      Yes | Task title                |
+| `category`       | String          |      Yes | Wedding-planning category |
+| `description`    | String          |       No | Task details              |
+| `assignedPerson` | String          |       No | Person responsible        |
+| `dueDate`        | String / null   |       No | Date in `YYYY-MM-DD`      |
+| `priority`       | String          |      Yes | Task priority             |
+| `status`         | String          |      Yes | Task status               |
+| `completedAt`    | Date / null     |       No | Completion time           |
+| `createdAt`      | Date            |      Yes | Creation time             |
+| `updatedAt`      | Date            |      Yes | Last update time          |
 
 **Priority values:** `low`, `medium`, `high`, `urgent`
 
@@ -566,22 +569,22 @@ A task can be linked to a particular event or remain a general wedding task.
 
 **Purpose:** Tracks estimated and actual wedding spending.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Expense ID |
-| `weddingId` | ObjectId | Yes | Reference to `weddings` |
-| `eventId` | ObjectId / null | No | Optional event reference |
-| `title` | String | Yes | Expense title |
-| `category` | String | Yes | Expense category |
-| `vendorName` | String | No | Vendor or service provider name |
-| `estimatedAmountMinor` | Number / null | No | Estimated amount in paise |
-| `actualAmountMinor` | Number / null | No | Actual amount in paise |
-| `amountPaidMinor` | Number | Yes | Amount already paid |
-| `paidByName` | String | No | Person who paid |
-| `expenseDate` | String / null | No | Date in `YYYY-MM-DD` |
-| `notes` | String | No | Additional information |
-| `createdAt` | Date | Yes | Creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field                  | Type            | Required | Description                     |
+| ---------------------- | --------------- | -------: | ------------------------------- |
+| `_id`                  | ObjectId        |      Yes | Expense ID                      |
+| `weddingId`            | ObjectId        |      Yes | Reference to `weddings`         |
+| `eventId`              | ObjectId / null |       No | Optional event reference        |
+| `title`                | String          |      Yes | Expense title                   |
+| `category`             | String          |      Yes | Expense category                |
+| `vendorName`           | String          |       No | Vendor or service provider name |
+| `estimatedAmountMinor` | Number / null   |       No | Estimated amount in paise       |
+| `actualAmountMinor`    | Number / null   |       No | Actual amount in paise          |
+| `amountPaidMinor`      | Number          |      Yes | Amount already paid             |
+| `paidByName`           | String          |       No | Person who paid                 |
+| `expenseDate`          | String / null   |       No | Date in `YYYY-MM-DD`            |
+| `notes`                | String          |       No | Additional information          |
+| `createdAt`            | Date            |      Yes | Creation time                   |
+| `updatedAt`            | Date            |      Yes | Last update time                |
 
 **Suggested expense categories:**
 
@@ -634,24 +637,57 @@ In this example, the estimated expense is ₹15,000, the actual expense is ₹14
 - Payment status should initially be calculated rather than stored separately, avoiding inconsistent values.
 - The MVP records one payer name per expense. More detailed split payments can be added through an expense-payment collection later.
 
-### 4.10 Contributions collection
+### 4.10 Vendors collection
+
+**Purpose:** Stores vendors selected for a wedding and their booking/payment details. This is not a vendor marketplace.
+
+| Field               | Type                 | Required | Description                                  |
+| ------------------- | -------------------- | -------: | -------------------------------------------- |
+| `_id`               | ObjectId             |      Yes | Vendor ID                                    |
+| `weddingId`         | ObjectId             |      Yes | Owning wedding workspace                     |
+| `name`              | String               |      Yes | Vendor or business name                      |
+| `category`          | String               |      Yes | Service category                             |
+| `contactPerson`     | String               |      Yes | Primary contact name                         |
+| `phone`             | String               |      Yes | Contact number                               |
+| `email`             | String               |       No | Contact email                                |
+| `bookingStatus`     | String               |      Yes | `pending`, `confirmed`, or `cancelled`       |
+| `allEvents`         | Boolean              |      Yes | Whether this booking applies to every event  |
+| `eventIds`          | ObjectId[]           |      Yes | Events covered when `allEvents` is false     |
+| `bookingDate`       | String / null        |       No | Date in `YYYY-MM-DD`                         |
+| `serviceDate`       | String / null        |       No | Main service date in `YYYY-MM-DD`            |
+| `agreedAmountMinor` | Number               |      Yes | Agreed amount in paise                       |
+| `payments`          | Embedded documents[] |      Yes | Amount paid, payment date, and optional note |
+| `address`           | String               |       No | Business address                             |
+| `notes`             | String               |       No | Booking notes                                |
+| `createdAt`         | Date                 |      Yes | Creation time                                |
+| `updatedAt`         | Date                 |      Yes | Last update time                             |
+
+Each embedded payment contains `_id`, `amountMinor`, `paidOn`, and an optional `note`. `amountMinor` uses integer paise. Total paid is derived by summing payment entries; balance is `max(0, agreedAmountMinor - totalPaidMinor)`. A payment cannot raise the total paid above the agreed amount.
+
+Vendor payment history is separate from `expenses`. It is not included in the dashboard's actual-expense calculation, so the same vendor cost is not silently counted twice. Users can record budget expenses independently.
+
+Before saving a vendor's `eventIds`, the service verifies every referenced event belongs to the same wedding. Deleting an event removes that event ID from vendors in the same wedding; the vendor booking remains.
+
+Vendor document uploads are not stored until an approved file-storage provider is configured. Never store uploaded document bytes in MongoDB.
+
+### 4.11 Contributions collection
 
 **Purpose:** Tracks money contributed by family members toward the wedding budget.
 
 This is separate from expenses because a contribution represents money coming into the wedding fund, while an expense represents money being spent.
 
-| Field | Type | Required | Description |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Contribution ID |
-| `weddingId` | ObjectId | Yes | Reference to `weddings` |
-| `contributorName` | String | Yes | Person or family contributing |
-| `side` | String | Yes | Bride's side, groom's side, or shared |
-| `amountMinor` | Number | Yes | Contribution in paise |
-| `contributionDate` | String | Yes | Date in `YYYY-MM-DD` |
-| `paymentMethod` | String | No | Payment method |
-| `notes` | String | No | Additional information |
-| `createdAt` | Date | Yes | Creation time |
-| `updatedAt` | Date | Yes | Last update time |
+| Field              | Type     | Required | Description                           |
+| ------------------ | -------- | -------: | ------------------------------------- |
+| `_id`              | ObjectId |      Yes | Contribution ID                       |
+| `weddingId`        | ObjectId |      Yes | Reference to `weddings`               |
+| `contributorName`  | String   |      Yes | Person or family contributing         |
+| `side`             | String   |      Yes | Bride's side, groom's side, or shared |
+| `amountMinor`      | Number   |      Yes | Contribution in paise                 |
+| `contributionDate` | String   |      Yes | Date in `YYYY-MM-DD`                  |
+| `paymentMethod`    | String   |       No | Payment method                        |
+| `notes`            | String   |       No | Additional information                |
+| `createdAt`        | Date     |      Yes | Creation time                         |
+| `updatedAt`        | Date     |      Yes | Last update time                      |
 
 **Side values:**
 
@@ -723,17 +759,19 @@ Wedding
 
 ### Relationship details
 
-| Relationship | Type | Explanation |
-|---|---|---|
-| User → Wedding | One-to-many workspace membership | One owned wedding and multiple manager memberships; `activeWeddingId` selects the current workspace |
-| Wedding → Event | One-to-many | A wedding has multiple functions |
-| Wedding → Guest | One-to-many | A wedding has multiple guests |
-| Wedding → Household | One-to-many | A wedding can have multiple household groups |
-| Household → Guest | One-to-many | A household can contain multiple guests |
-| Guest → Event | Many-to-many | Connected through `guestEvents` |
-| Wedding → Task | One-to-many | A wedding has multiple tasks |
-| Wedding → Expense | One-to-many | A wedding has multiple expenses |
-| Wedding → Contribution | One-to-many | A wedding has multiple contributions |
+| Relationship           | Type                             | Explanation                                                                                         |
+| ---------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| User → Wedding         | One-to-many workspace membership | One owned wedding and multiple manager memberships; `activeWeddingId` selects the current workspace |
+| Wedding → Event        | One-to-many                      | A wedding has multiple functions                                                                    |
+| Wedding → Guest        | One-to-many                      | A wedding has multiple guests                                                                       |
+| Wedding → Household    | One-to-many                      | A wedding can have multiple household groups                                                        |
+| Household → Guest      | One-to-many                      | A household can contain multiple guests                                                             |
+| Guest → Event          | Many-to-many                     | Connected through `guestEvents`                                                                     |
+| Wedding → Task         | One-to-many                      | A wedding has multiple tasks                                                                        |
+| Wedding → Expense      | One-to-many                      | A wedding has multiple expenses                                                                     |
+| Wedding → Contribution | One-to-many                      | A wedding has multiple contributions                                                                |
+| Wedding → Vendor       | One-to-many                      | A wedding manages its own selected vendor bookings                                                  |
+| Vendor → Event         | Many-to-many                     | A vendor can be assigned to multiple wedding events                                                 |
 
 ### Why use a separate `guestEvents` collection?
 
@@ -761,27 +799,29 @@ This design makes it easier to calculate the guest count for each event and trac
 
 Indexes improve query performance and protect important uniqueness rules.
 
-| Collection | Index | Purpose |
-|---|---|---|
-| `users` | `{ email: 1 }` unique | Prevent duplicate accounts |
-| `sessions` | `{ tokenHash: 1 }` unique | Find a session securely |
-| `sessions` | `{ expiresAt: 1 }` TTL | Clean up expired sessions |
-| `sessions` | `{ userId: 1 }` | Find sessions for an account |
-| `weddings` | `{ ownerId: 1 }` unique | One owned wedding per account |
-| `weddings` | `{ managerIds: 1 }` | Find workspaces managed by an account |
-| `weddingInvitations` | `{ tokenHash: 1 }` unique | Resolve invitation links without storing raw tokens |
-| `weddingInvitations` | `{ weddingId: 1, email: 1, expiresAt: 1 }` | Find active invitations for a workspace and address |
-| `events` | `{ weddingId: 1, eventDate: 1, startTime: 1 }` | List wedding events by date |
-| `guests` | `{ weddingId: 1, name: 1 }` | Search or list guests |
-| `guests` | `{ weddingId: 1, householdId: 1 }` | List household members |
-| `households` | `{ weddingId: 1, householdName: 1 }` | Find households |
-| `guestEvents` | `{ weddingId: 1, guestId: 1, eventId: 1 }` unique | Prevent duplicate assignments |
-| `guestEvents` | `{ weddingId: 1, eventId: 1, rsvpStatus: 1 }` | Event guest and RSVP lists |
-| `tasks` | `{ weddingId: 1, status: 1, dueDate: 1 }` | Dashboard task queries |
-| `tasks` | `{ weddingId: 1, eventId: 1, dueDate: 1 }` | Event-specific tasks |
-| `expenses` | `{ weddingId: 1, expenseDate: 1 }` | Expense history |
-| `expenses` | `{ weddingId: 1, eventId: 1 }` | Event expense summaries |
-| `contributions` | `{ weddingId: 1, contributionDate: 1 }` | Contribution history |
+| Collection           | Index                                             | Purpose                                             |
+| -------------------- | ------------------------------------------------- | --------------------------------------------------- |
+| `users`              | `{ email: 1 }` unique                             | Prevent duplicate accounts                          |
+| `sessions`           | `{ tokenHash: 1 }` unique                         | Find a session securely                             |
+| `sessions`           | `{ expiresAt: 1 }` TTL                            | Clean up expired sessions                           |
+| `sessions`           | `{ userId: 1 }`                                   | Find sessions for an account                        |
+| `weddings`           | `{ ownerId: 1 }` unique                           | One owned wedding per account                       |
+| `weddings`           | `{ managerIds: 1 }`                               | Find workspaces managed by an account               |
+| `weddingInvitations` | `{ tokenHash: 1 }` unique                         | Resolve invitation links without storing raw tokens |
+| `weddingInvitations` | `{ weddingId: 1, email: 1, expiresAt: 1 }`        | Find active invitations for a workspace and address |
+| `events`             | `{ weddingId: 1, eventDate: 1, startTime: 1 }`    | List wedding events by date                         |
+| `guests`             | `{ weddingId: 1, name: 1 }`                       | Search or list guests                               |
+| `guests`             | `{ weddingId: 1, householdId: 1 }`                | List household members                              |
+| `households`         | `{ weddingId: 1, householdName: 1 }`              | Find households                                     |
+| `guestEvents`        | `{ weddingId: 1, guestId: 1, eventId: 1 }` unique | Prevent duplicate assignments                       |
+| `guestEvents`        | `{ weddingId: 1, eventId: 1, rsvpStatus: 1 }`     | Event guest and RSVP lists                          |
+| `tasks`              | `{ weddingId: 1, status: 1, dueDate: 1 }`         | Dashboard task queries                              |
+| `tasks`              | `{ weddingId: 1, eventId: 1, dueDate: 1 }`        | Event-specific tasks                                |
+| `expenses`           | `{ weddingId: 1, expenseDate: 1 }`                | Expense history                                     |
+| `expenses`           | `{ weddingId: 1, eventId: 1 }`                    | Event expense summaries                             |
+| `vendors`            | `{ weddingId: 1, name: 1 }`                       | Wedding vendor directory                            |
+| `vendors`            | `{ weddingId: 1, category: 1, bookingStatus: 1 }` | Vendor category and booking filters                 |
+| `contributions`      | `{ weddingId: 1, contributionDate: 1 }`           | Contribution history                                |
 
 Indexes should be created through controlled Mongoose schema or database migrations. In production, review actual query patterns before adding more indexes because every extra index uses storage and adds write overhead.
 
@@ -881,7 +921,7 @@ The guest records must remain intact.
 
 1. Verify event ownership.
 2. Delete the event's `guestEvents` assignments.
-3. Set matching tasks' and expenses' `eventId` values to null so their records are preserved.
+3. Set matching tasks' and expenses' `eventId` values to null, and remove the event ID from matching vendors' `eventIds` arrays so the other records are preserved.
 4. Delete the event.
 
 Use a transaction so these changes stay consistent.
@@ -894,7 +934,7 @@ The deletion process must:
 
 1. Verify the account owns the wedding.
 2. Require an explicit confirmation in the application.
-3. Remove the wedding's events, guests, households, guest-event assignments, tasks, expenses, and contributions.
+3. Remove the wedding's events, guests, households, guest-event assignments, tasks, expenses, contributions, and vendors.
 4. Delete the wedding document.
 5. Set `users.activeWeddingId` to null.
 6. Keep the user account and its authentication sessions.
@@ -907,20 +947,20 @@ For the expected MVP data volume, a transaction-based cleanup can be considered.
 
 The dashboard should use the wedding ID to calculate its summary values.
 
-| Dashboard value | Calculation |
-|---|---|
-| Total events | Count documents in `events` |
-| Total guests | Count documents in `guests` |
-| Guest count for an event | Count matching `guestEvents` |
-| Attending guests | Count assignments with `rsvpStatus: attending` |
-| Pending RSVPs | Count assignments with `rsvpStatus: pending` |
-| Pending tasks | Count tasks not completed or cancelled |
-| Completed tasks | Count tasks with `status: completed` |
-| Total wedding budget | Read `weddings.totalBudgetMinor` |
-| Actual expenses | Sum known `expenses.actualAmountMinor` values |
-| Remaining budget | Total budget minus actual expenses |
-| Amount paid | Sum `expenses.amountPaidMinor` |
-| Total contributions | Sum `contributions.amountMinor` |
+| Dashboard value          | Calculation                                    |
+| ------------------------ | ---------------------------------------------- |
+| Total events             | Count documents in `events`                    |
+| Total guests             | Count documents in `guests`                    |
+| Guest count for an event | Count matching `guestEvents`                   |
+| Attending guests         | Count assignments with `rsvpStatus: attending` |
+| Pending RSVPs            | Count assignments with `rsvpStatus: pending`   |
+| Pending tasks            | Count tasks not completed or cancelled         |
+| Completed tasks          | Count tasks with `status: completed`           |
+| Total wedding budget     | Read `weddings.totalBudgetMinor`               |
+| Actual expenses          | Sum known `expenses.actualAmountMinor` values  |
+| Remaining budget         | Total budget minus actual expenses             |
+| Amount paid              | Sum `expenses.amountPaidMinor`                 |
+| Total contributions      | Sum `contributions.amountMinor`                |
 
 All financial calculations should use integer minor units.
 
@@ -938,7 +978,7 @@ For example, an expense query should be scoped to the authenticated wedding:
 
 ```javascript
 const expenses = await Expense.find({
-  weddingId: authenticatedWeddingId
+  weddingId: authenticatedWeddingId,
 });
 ```
 
@@ -1005,19 +1045,17 @@ Keep database models separate from business logic. For example, the guest module
 
 The following collections are intentionally outside the MVP:
 
-| Future collection | Purpose |
-|---|---|
-| `invitations` | Digital invitation records |
-| `invitationDeliveries` | WhatsApp and email delivery tracking |
-| `vendors` | Vendor details and services |
-| `bookings` | Vendor bookings and payment milestones |
-| `accommodations` | Guest accommodation arrangements |
-| `travelArrangements` | Guest travel and transport |
-| `seatingAssignments` | Guest seating plans |
-| `mediaAlbums` | Wedding photo and video galleries |
-| `expensePayments` | Multiple payments and multiple payers for one expense |
-| `collaborators` | Advanced per-module team roles beyond Wedding Manager access |
-| `activityLogs` | Audit trail for important changes |
+| Future collection      | Purpose                                                      |
+| ---------------------- | ------------------------------------------------------------ |
+| `invitations`          | Digital invitation records                                   |
+| `invitationDeliveries` | WhatsApp and email delivery tracking                         |
+| `accommodations`       | Guest accommodation arrangements                             |
+| `travelArrangements`   | Guest travel and transport                                   |
+| `seatingAssignments`   | Guest seating plans                                          |
+| `mediaAlbums`          | Wedding photo and video galleries                            |
+| `expensePayments`      | Multiple payments and multiple payers for one expense        |
+| `collaborators`        | Advanced per-module team roles beyond Wedding Manager access |
+| `activityLogs`         | Audit trail for important changes                            |
 
 Future collections should follow the same wedding ownership and data-isolation rules.
 
@@ -1025,32 +1063,33 @@ Future collections should follow the same wedding ownership and data-isolation r
 
 ## 13. Final database design decisions
 
-| Decision | Selected approach |
-|---|---|
-| Database | MongoDB Atlas |
-| ODM | Mongoose |
-| Account relationship | One owned wedding; multiple manager memberships; one selected workspace |
-| Wedding ownership | `ownerId` reference in `weddings` |
-| Guest management | Separate `guests` collection |
-| Household grouping | Optional |
-| Event-wise invitations | `guestEvents` linking collection |
-| RSVP tracking | Per guest per event |
-| Task assignment | Responsible person's name |
-| Expense tracking | Separate `expenses` collection |
-| Family contributions | Separate `contributions` collection |
-| Money storage | Integer paise for INR |
-| Date handling | Date-only strings for planned calendar dates |
-| Timestamps | UTC MongoDB Date values |
-| Data isolation | `weddingId` on every wedding-owned document |
-| Wedding deletion | Delete wedding data, retain user account |
+| Decision               | Selected approach                                                       |
+| ---------------------- | ----------------------------------------------------------------------- |
+| Database               | MongoDB Atlas                                                           |
+| ODM                    | Mongoose                                                                |
+| Account relationship   | One owned wedding; multiple manager memberships; one selected workspace |
+| Wedding ownership      | `ownerId` reference in `weddings`                                       |
+| Guest management       | Separate `guests` collection                                            |
+| Household grouping     | Optional                                                                |
+| Event-wise invitations | `guestEvents` linking collection                                        |
+| RSVP tracking          | Per guest per event                                                     |
+| Task assignment        | Responsible person's name                                               |
+| Expense tracking       | Separate `expenses` collection                                          |
+| Vendor bookings        | Separate `vendors` collection with embedded payment history             |
+| Family contributions   | Separate `contributions` collection                                     |
+| Money storage          | Integer paise for INR                                                   |
+| Date handling          | Date-only strings for planned calendar dates                            |
+| Timestamps             | UTC MongoDB Date values                                                 |
+| Data isolation         | `weddingId` on every wedding-owned document                             |
+| Wedding deletion       | Delete wedding data, retain user account                                |
 
 ## 14. Conclusion
 
-The database is designed around the Wedding as the central entity. Each wedding owns its events, guests, households, tasks, expenses, and contributions.
+The database is designed around the Wedding as the central entity. Each wedding owns its events, guests, households, tasks, expenses, contributions, and vendor bookings.
 
 The separate `guestEvents` collection supports event-specific guest lists and RSVP tracking without duplicating guest information. Optional household grouping supports family-level guest management without making it mandatory.
 
-The design keeps the MVP manageable while providing a clear path for future features such as digital invitations, vendor management, accommodation, collaboration, and wedding-day coordination.
+The design keeps vendor bookings separate from the future vendor discovery marketplace, document storage, accommodation, and wedding-day coordination.
 
 **Recommended implementation order:**
 

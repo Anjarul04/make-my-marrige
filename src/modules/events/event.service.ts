@@ -4,6 +4,7 @@ import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Event } from "@/models/event.model";
 import { Task } from "@/models/task.model";
+import { Vendor } from "@/models/vendor.model";
 import type {
   CreateEventInput,
   EventStatus,
@@ -141,6 +142,11 @@ export async function deleteEventForWedding(
         await Task.updateMany(
           { weddingId: weddingObjectId, eventId: eventObjectId },
           { $set: { eventId: null } },
+          { session },
+        );
+        await Vendor.updateMany(
+          { weddingId: weddingObjectId, eventIds: eventObjectId },
+          { $pull: { eventIds: eventObjectId } },
           { session },
         );
       }
